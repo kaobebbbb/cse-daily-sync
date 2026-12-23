@@ -1,0 +1,49 @@
+name: import-content-v7
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v7.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v7
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/aZF1WlyXec"
+          EXPECTED_SHA: "72f4282373e17274fff47e56bc231abf6d4f8108c530cd0744e60b169f132e97"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v7.html
+          PUBLISHED_AT=$(date -Iseconds)
+          jq -n \
+            --arg versionName "v7-四科随机模考" \
+            --arg publishedAt "$PUBLISHED_AT" \
+            --arg sha "$EXPECTED_SHA" \
+            --arg notes "新增建筑施工安全方向、四科题库分类、随机智能组卷、计时判分、多选部分分和错题联动；历年真题需通过授权题库文件导入后标注。" \
+            '{versionCode:7,versionName:$versionName,publishedAt:$publishedAt,indexHtmlUrl:"packages/v7.html",sha256:$sha,minAppVersionCode:2,notes:$notes}' \
+            > sync-feed/manifest.json
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v7.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v7 exam generator'
+            git push
+          fi
