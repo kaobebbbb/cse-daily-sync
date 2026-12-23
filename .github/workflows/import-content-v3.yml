@@ -1,0 +1,52 @@
+name: import-content-v3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v3
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/ugKszJzfUD"
+          EXPECTED_SHA: "31c95fc16cfc5c2adbbb103227d112fa735f0242eed406141e0dbbe7f7cb6c89"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v3.html
+          cat > sync-feed/manifest.json <<'JSON'
+{
+  "versionCode": 3,
+  "versionName": "D1-今日页精简与选项修复",
+  "publishedAt": "2026-12-23T14:32:53+08:00",
+  "indexHtmlUrl": "packages/v3.html",
+  "sha256": "31c95fc16cfc5c2adbbb103227d112fa735f0242eed406141e0dbbe7f7cb6c89",
+  "minAppVersionCode": 2,
+  "notes": "今日页仅保留知识卡片和每日一练；考点分级、时间安排迁移至计划页，笔记迁移至我的；修复单选题A选项选中态不显示。"
+}
+JSON
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v3.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v3 layout and option fix'
+            git push
+          fi
