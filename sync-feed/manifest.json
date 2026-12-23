@@ -1,9 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "D1-D4多日内容与学习日历",
-  "publishedAt": "2026-12-23T15:03:52+08:00",
-  "indexHtmlUrl": "packages/v5.html",
-  "sha256": "2ce68afbba669f4c8d346dbb02c9391ac6823ce96ebfcf5eacf9ca914f26955d",
+  "versionCode": 6,
+  "versionName": "计划页精简版",
+  "publishedAt": "2026-12-23T15:07:11+08:00",
+  "indexHtmlUrl": "packages/v6.html",
+  "sha256": "672601d69c92621d72f8aba0dbd40e663cabf5f34739ee9bc7ad61c8827e77aa",
   "minAppVersionCode": 2,
-  "notes": "新增D1-D4内容库、前一天/后一天切换、计划页学习日历和按日期完成记录；D3为全员安全生产责任制，D4为安全生产投入与费用。"
+  "notes": "移除计划页独立的考点分级说明和学习时间分配模块；考点等级与考频标签仍保留在每日卡片和题目中。"
 }
