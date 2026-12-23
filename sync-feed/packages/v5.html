@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="注安学习" />
+  <meta name="theme-color" content="#005BAC" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23005BAC'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E5%AE%89%3C/text%3E%3C/svg%3E" />
+  <title>注安每日学习</title>
+  <link rel="manifest" href='data:application/manifest+json,{"name":"注安每日学习","short_name":"注安学习","start_url":".","display":"standalone","background_color":"#F4F7FB","theme_color":"#005BAC"}' />
+  <style>
+    :root {
+      --blue: #005BAC;
+      --blue-dark: #003C7E;
+      --blue-light: #E8F1FA;
+      --text: #172033;
+      --muted: #667085;
+      --line: #E2E8F0;
+      --bg: #F4F7FB;
+      --green: #12805C;
+      --green-bg: #E7F6F0;
+      --red: #C0392B;
+      --red-bg: #FDECEA;
+      --orange: #B76E00;
+      --orange-bg: #FFF4D8;
+      --shadow: 0 8px 24px rgba(16, 42, 72, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { min-height: 100vh; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    .app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+    .hero { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); color: #fff; padding: calc(22px + env(safe-area-inset-top)) 20px 26px; border-radius: 0 0 26px 26px; box-shadow: var(--shadow); }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hero h1 { margin: 0 0 8px; font-size: 23px; letter-spacing: .5px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.6; }
+    .date-pill { flex: none; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); padding: 8px 10px; border-radius: 999px; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+    .stat { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .stat b { display: block; font-size: 18px; margin-bottom: 3px; }
+    .stat span { font-size: 11px; color: rgba(255,255,255,.78); }
+    main { padding: 16px 14px 20px; }
+    .view { display: none; animation: fade .18s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .card { background: #fff; border-radius: var(--radius); padding: 17px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,.7); }
+    .card h2 { margin: 0 0 13px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { margin: 15px 0 8px; font-size: 15px; color: var(--blue-dark); }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; background: var(--blue-light); color: var(--blue-dark); }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.orange { background: var(--orange-bg); color: var(--orange); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.gray { background: #EEF1F5; color: var(--muted); }
+    .meta-line { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .point { padding: 11px 12px; background: #F8FBFF; border-left: 4px solid var(--blue); border-radius: 10px; margin: 9px 0; line-height: 1.72; font-size: 14px; }
+    .point strong { color: var(--blue-dark); }
+    .warn { background: var(--orange-bg); border-left-color: #E0A106; }
+    .question { padding: 14px 0; border-top: 1px solid var(--line); }
+    .question:first-of-type { border-top: 0; padding-top: 4px; }
+    .q-title { font-size: 14px; font-weight: 700; line-height: 1.7; margin-bottom: 10px; }
+    .q-type { color: var(--blue); margin-right: 5px; }
+    .options { display: grid; gap: 8px; }
+    .option { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 11px; font-size: 14px; line-height: 1.55; cursor: pointer; transition: .15s; }
+    .option:hover { border-color: #9CC2E5; background: #F8FBFF; }
+    .option.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); font-weight: 700; }
+    .option.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
+    .option.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); font-weight: 700; }
+    .option.disabled { pointer-events: none; }
+    .explain { display: none; margin-top: 10px; padding: 10px 11px; border-radius: 11px; background: #F6F8FB; color: #344054; font-size: 13px; line-height: 1.7; }
+    .explain.show { display: block; }
+    .explain b { color: var(--blue-dark); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 13px; }
+    .btn { border: 0; border-radius: 13px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+    .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(0,91,172,.22); }
+    .btn.primary:active { transform: scale(.985); background: var(--blue-dark); }
+    .btn.secondary { background: #EEF4FA; color: var(--blue-dark); }
+    .btn.ghost { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+    .btn.danger { background: var(--red-bg); color: var(--red); }
+    .btn.full { width: 100%; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    textarea, input, select { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 11px; font-size: 14px; font-family: inherit; color: var(--text); background: #fff; outline: none; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.65; }
+    textarea:focus, input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,91,172,.1); }
+    label.field { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+    label.field span { display: block; margin-bottom: 6px; }
+    .plan-item { display: flex; gap: 11px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+    .plan-item:first-child { border-top: 0; padding-top: 2px; }
+    .day-no { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #EEF4FA; color: var(--blue-dark); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .plan-item.done .day-no { background: var(--green-bg); color: var(--green); }
+    .plan-item.current .day-no { background: var(--blue); color: #fff; }
+    .plan-main { flex: 1; min-width: 0; }
+    .plan-main b { display: block; font-size: 14px; margin-bottom: 4px; }
+    .plan-main small { color: var(--muted); line-height: 1.5; }
+    .wrong-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0; background: #fff; }
+    .wrong-item.mastered { opacity: .62; }
+    .wrong-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .wrong-q { font-size: 14px; font-weight: 700; line-height: 1.65; }
+    .wrong-meta { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 7px 0; }
+    .wrong-actions { display: flex; gap: 8px; margin-top: 9px; }
+    .mini-btn { border: 0; border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .mini-btn.green { background: var(--green-bg); color: var(--green); }
+    .mini-btn.gray { background: #EEF1F5; color: var(--muted); }
+    .empty { text-align: center; padding: 34px 18px; color: var(--muted); }
+    .empty .icon { font-size: 34px; margin-bottom: 8px; }
+    .empty p { margin: 6px 0; font-size: 13px; line-height: 1.7; }
+    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .tab { border: 0; background: transparent; padding: 10px 4px 9px; color: #8A94A6; font-size: 11px; cursor: pointer; }
+    .tab .ticon { display: block; font-size: 20px; line-height: 1.2; margin-bottom: 3px; }
+    .tab.active { color: var(--blue); font-weight: 800; }
+    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(12px); background: rgba(23,32,51,.92); color: #fff; padding: 10px 15px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.7; background: #F8FAFC; border-radius: 12px; padding: 10px 11px; }
+    .phase { border-left: 3px solid #B9D4EE; padding: 0 0 4px 12px; margin: 12px 0; }
+    .phase b { font-size: 14px; color: var(--blue-dark); }
+    .phase p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .switch-row:first-child { border-top: 0; }
+    .switch-row b { font-size: 14px; display:block; margin-bottom:3px; }
+    .switch-row small { color: var(--muted); font-size: 12px; line-height:1.5; }
+    .badge-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 8px; }
+    .lv { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; }
+    .lv-s { background: var(--red-bg); color: var(--red); }
+    .lv-a { background: var(--orange-bg); color: var(--orange); }
+    .lv-b { background: var(--blue-light); color: var(--blue-dark); }
+    .lv-c { background: #EEF1F5; color: var(--muted); }
+    .freq { background: #F0EAFE; color: #6941C6; }
+    .day-switch { display: grid; grid-template-columns: 92px 1fr 92px; gap: 8px; align-items: center; margin: 4px 0 13px; }
+    .day-switch button { border: 1px solid var(--line); background: #F8FBFF; color: var(--blue-dark); border-radius: 11px; padding: 9px 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .day-switch button:disabled { opacity: .42; cursor: not-allowed; }
+    .day-switch-center { text-align: center; min-width: 0; }
+    .day-switch-center b { display: block; font-size: 14px; color: var(--blue-dark); }
+    .day-switch-center small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-head b { font-size: 15px; color: var(--blue-dark); }
+    .cal-nav { width: 34px; height: 32px; border: 1px solid var(--line); background: #F8FBFF; border-radius: 10px; color: var(--blue-dark); font-weight: 900; cursor: pointer; }
+    .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-week span { text-align: center; font-size: 11px; color: var(--muted); font-weight: 800; padding: 4px 0; }
+    .cal-cell { position: relative; min-height: 43px; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 5px 3px; text-align: center; color: #344054; }
+    .cal-cell .cal-date { display: block; font-size: 12px; font-weight: 800; line-height: 1.2; }
+    .cal-cell .cal-dn { display: block; margin-top: 3px; font-size: 10px; color: var(--blue); font-weight: 800; }
+    .cal-cell.blank { border: 0; background: transparent; }
+    .cal-cell.content { cursor: pointer; background: #F8FBFF; border-color: #C9DDF2; }
+    .cal-cell.content:active { transform: scale(.97); }
+    .cal-cell.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,91,172,.12); background: var(--blue-light); }
+    .cal-cell.done { background: var(--green-bg); border-color: #A6E4C3; }
+    .cal-cell.done .cal-dn { color: var(--green); }
+    .cal-cell.today::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+    .cal-cell.disabled { opacity: .42; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+    .cal-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .plan-item.clickable { cursor: pointer; }
+    .plan-item.clickable:active { background: #F8FBFF; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-row">
+      <div>
+        <h1 id="heroTitle">注安每日学习</h1>
+        <p id="heroDate">2026年12月24日 · D2 · 法律法规</p>
+      </div>
+      <div class="date-pill" id="heroPill">冲刺四科</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statStreak">0</b><span>连续学习</span></div>
+      <div class="stat"><b id="statDone">0</b><span>完成天数</span></div>
+      <div class="stat"><b id="statRate">--</b><span>正确率</span></div>
+      <div class="stat"><b id="statWrong">0</b><span>错题</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 今日学习 ===== -->
+    <section class="view active" id="view-today">
+      <div class="card">
+        <div class="meta-line">
+          <span class="tag" id="daySubject">法律法规</span>
+          <span class="tag green" id="dayStatus">今日可学</span>
+          <span class="tag gray">建议75—90分钟</span>
+        </div>
+        <div class="day-switch">
+          <button id="prevDay" type="button">‹ 前一天</button>
+          <div class="day-switch-center">
+            <b id="switchIndicator">D2</b>
+            <small id="switchDate">2026年12月24日</small>
+          </div>
+          <button id="nextDay" type="button">后一天 ›</button>
+        </div>
+        <h2 id="dayTitle">D2｜主要负责人安全生产职责</h2>
+        <div id="cardContent"></div>
+      </div>
+
+      <div class="card">
+        <h2>每日一练</h2>
+        <div id="quizWrap"></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="resetQuiz">重做本题</button>
+          <button class="btn primary" id="finishDay">完成今日学习</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== 学习计划 ===== -->
+    <section class="view" id="view-plan">
+      <div class="card">
+        <h2>考点分级说明</h2>
+        <div class="point"><span class="lv lv-s">S必背</span>数字期限、责任主体、法定程序、事故等级、报告时限、罚则和案例模板，需准确回忆或默写。</div>
+        <div class="point"><span class="lv lv-a">A理解记忆</span>制度、流程、分类、安全措施和答题框架，需能复述核心要点。</div>
+        <div class="point"><span class="lv lv-b">B理解辨识</span>概念、原理、适用条件和易混情形，需能判断正误并匹配场景。</div>
+        <div class="point"><span class="lv lv-c">C了解</span>低频背景或边缘细节，有基本印象即可。</div>
+        <div class="point"><span class="lv freq">考频标签</span>高频、常考、偶考、新增/变动；实务案例另标“案例高频”。</div>
+        <p class="note">考频为依据历年真题规律形成的定性分级，并非官方公布的考试频次统计；若涉及具体考查年份或次数，以真题和权威资料核验结果为准。</p>
+      </div>
+
+      <div class="card">
+        <h2>学习时间分配</h2>
+        <div class="point"><strong>8—10分钟：</strong>错题重测与昨日考点回忆。</div>
+        <div class="point"><strong>25—35分钟：</strong>学习一个高频考点或知识模块。</div>
+        <div class="point"><strong>20—30分钟：</strong>完成对应题量练习，或客观题加一个实务小问。</div>
+        <div class="point"><strong>10—15分钟：</strong>订正错题、记录依据并安排复习日期。</div>
+        <div class="point warn"><strong>周末2—4小时：</strong>计时真题模块、实务案例手写、错题深度复盘和下周计划。</div>
+      </div>
+
+      <div class="card">
+        <h2>四科冲刺策略</h2>
+        <div class="point"><strong>时间资源：</strong>工作日60—90分钟、周末每天2—4小时；按约43周估算，总时长约391—673小时，常态约530小时，可支撑四科系统学习、真题训练和案例手写。</div>
+        <div class="phase">
+          <b>第一阶段：法规核心＋管理框架</b>
+          <p>2026.12.23—2027.1.31，每周5天法规、1天管理预习、1天周测复盘。</p>
+        </div>
+        <div class="phase">
+          <b>第二阶段：管理精讲＋法规真题</b>
+          <p>2027.2.1—3.31，完成管理核心章节，并通过真题滚动巩固法规。</p>
+        </div>
+        <div class="phase">
+          <b>第三阶段：技术基础＋管理强化</b>
+          <p>2027.4.1—5.31，突破机械、电气、特种设备、防火防爆和危化品考点。</p>
+        </div>
+        <div class="phase">
+          <b>第四阶段：实务案例＋三科融合</b>
+          <p>2027.6.1—7.31，按“其他安全”通用案例训练辨识、整改、应急、调查和防范措施。</p>
+        </div>
+        <div class="phase">
+          <b>第五阶段：真题与案例专项</b>
+          <p>2027.8.1—9.20，四科真题模块化训练，实务按采分点手写答案。</p>
+        </div>
+        <div class="phase">
+          <b>第六阶段：模考与错题冲刺</b>
+          <p>2027.9.21至考前，整卷模拟、错题三刷、数字期限和案例模板集中背诵。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>学习日历</h2>
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" type="button" aria-label="上一月">‹</button>
+          <b id="calTitle">2026年12月</b>
+          <button class="cal-nav" id="calNext" type="button" aria-label="下一月">›</button>
+        </div>
+        <div class="cal-week">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+          <span><i style="background:#F8FBFF;border:1px solid #C9DDF2"></i>可学习</span>
+          <span><i style="background:var(--green-bg);border:1px solid #A6E4C3"></i>已完成</span>
+          <span><i style="background:var(--blue-light);border:1px solid var(--blue)"></i>当前查看</span>
+          <span>仅已内置内容的日期可点击</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>前14天顺序</h2>
+        <div id="planList"></div>
+      </div>
+    </section>
+
+    <!-- ===== 错题本 ===== -->
+    <section class="view" id="view-wrong">
+      <div class="card">
+        <h2>错题系统</h2>
+        <div class="meta-line">
+          <button class="tag orange" data-filter="all" id="filterAll">全部</button>
+          <button class="tag red" data-filter="unmastered" id="filterUn">未掌握</button>
+          <button class="tag green" data-filter="mastered" id="filterDone">已掌握</button>
+        </div>
+        <div id="wrongList"></div>
+      </div>
+      <div class="card">
+        <h2>手动补录错题</h2>
+        <label class="field"><span>题干或考点关键词</span><input id="manualQ" placeholder="例如：重大危险源备案期限" /></label>
+        <label class="field"><span>正确答案 / 依据</span><textarea id="manualA" placeholder="填写正确结论、法条依据或答题模板"></textarea></label>
+        <label class="field"><span>错误类型</span>
+          <select id="manualType">
+            <option>知识盲区</option><option>数字期限混淆</option><option>相似概念混淆</option>
+            <option>审题失误</option><option>多选漏选</option><option>案例表达不规范</option>
+          </select>
+        </label>
+        <button class="btn primary full" id="addManualWrong">加入错题本</button>
+      </div>
+    </section>
+
+    <!-- ===== 我的 ===== -->
+    <section class="view" id="view-me">
+      <div class="card">
+        <h2>学习数据</h2>
+        <div class="note">数据保存在当前浏览器本地。清理浏览器缓存可能导致记录丢失，建议定期导出备份。</div>
+        <div class="btn-row">
+          <button class="btn primary" id="exportData">导出备份</button>
+          <button class="btn secondary" id="importBtn">导入备份</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+      </div>
+      <div class="card">
+        <h2>学习笔记 / 粘贴推送内容</h2>
+        <p class="note">每日7:30豆包推送的后续内容，可复制到此处保存。笔记仅存储在本设备浏览器中。</p>
+        <label class="field">
+          <span>补充内容</span>
+          <textarea id="dailyNote" placeholder="可粘贴D2及以后的知识卡片、题目或个人总结……"></textarea>
+        </label>
+      </div>
+      <div class="card">
+        <h2>推送与提醒</h2>
+        <div class="switch-row">
+          <div><b>豆包每日推送</b><small>已设置每天07:30生成知识卡片、每日一练和复习任务。</small></div>
+          <span class="tag green">已开启</span>
+        </div>
+        <div class="switch-row">
+          <div><b>浏览器内提醒</b><small>仅在本页面保持打开时有效；手机关闭网页后不能保证系统级推送。</small></div>
+          <button class="mini-btn green" id="enableNotify">开启</button>
+        </div>
+        <div class="switch-row">
+          <div><b>添加到手机桌面</b><small>iPhone使用Safari“分享→添加到主屏幕”；安卓浏览器选择“添加到桌面/安装应用”。</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>内容同步</h2>
+        <div class="note" id="syncSummary">正在读取同步状态……</div>
+        <div class="btn-row">
+          <button class="btn primary" id="syncNowBtn">立即同步</button>
+          <button class="btn secondary" id="syncSourceBtn">配置内容源</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn secondary" id="syncResetBtn">恢复内置内容</button>
+        </div>
+        <div class="note">内容源填写到 <b>manifest.json</b> 的 Raw 地址或其所在目录地址。未配置远程源时，App 使用安装包内置内容，学习记录仍保存在本机。</div>
+      </div>
+      <div class="card">
+        <h2>使用说明</h2>
+        <p class="note">1. 每日先完成回忆复习，再学习卡片和练习。<br>2. 答错的题目会自动进入错题本。<br>3. 错题按次日、第3天、第7天、第15天复习；连续两次答对可标记已掌握。<br>4. 周末按2—4小时安排计时真题、案例手写、错题复盘和下周计划。<br>5. 后续题目由豆包每日07:30定时任务按四科冲刺计划继续生成。<br>6. 每个考点均标注S/A/B/C掌握等级和高频、常考、偶考等考频标签，优先完成S级和高频内容。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <div class="tabs">
+      <button class="tab active" data-view="today"><span class="ticon">📘</span>今日</button>
+      <button class="tab" data-view="plan"><span class="ticon">🗓️</span>计划</button>
+      <button class="tab" data-view="wrong"><span class="ticon">❌</span>错题</button>
+      <button class="tab" data-view="me"><span class="ticon">👤</span>我的</button>
+    </div>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var STORAGE_KEY = 'cseStudyAppV1';
+  var START_DATE = new Date(2026, 11, 23);
+
+  var curriculum = [
+    { day: 1, title: '安全生产方针、“三管三必须”和工作机制', subject: '法律法规', available: true },
+    { day: 2, title: '主要负责人安全生产职责', subject: '法律法规' },
+    { day: 3, title: '全员安全生产责任制', subject: '法律法规' },
+    { day: 4, title: '安全生产投入与安全生产费用', subject: '法律法规' },
+    { day: 5, title: '安全生产管理机构和人员配备', subject: '法律法规' },
+    { day: 6, title: '安全教育培训与特种作业人员', subject: '法律法规' },
+    { day: 7, title: '第一周混合测试与错题复盘', subject: '周测' },
+    { day: 8, title: '建设项目安全设施“三同时”', subject: '法律法规' },
+    { day: 9, title: '重大危险源管理', subject: '法律法规' },
+    { day: 10, title: '隐患排查治理与双重预防机制', subject: '法律法规' },
+    { day: 11, title: '危险作业与特殊作业审批', subject: '法律法规' },
+    { day: 12, title: '发包出租与承包商安全管理', subject: '法律法规' },
+    { day: 13, title: '应急救援、事故报告和调查处理', subject: '法律法规' },
+    { day: 14, title: '第二周混合测试与错题复盘', subject: '周测' }
+  ];
+
+  var learningDays = {
+  "1": {
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>安全生产工作方针：</strong>安全第一、预防为主、综合治理，从源头上防范化解重大安全风险。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>首要理念：</strong>以人为本，坚持人民至上、生命至上，把保护人民生命安全摆在首位。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>“三管三必须”：</strong>管行业必须管安全、管业务必须管安全、管生产经营必须管安全。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>工作机制：</strong>生产经营单位负责、职工参与、政府监管、行业自律和社会监督。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频易错</span></div><strong>易错提示：</strong>“管生产经营必须管安全”不能简写为“管生产必须管安全”；工作机制五个主体中，多选题易遗漏“行业自律”。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>方针12字、“三管三必须”三个分句、工作机制五个主体。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D1Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>我国安全生产工作的方针是（　）。",
+        "options": [
+          "安全第一、预防为主、综合治理",
+          "安全第一、防治结合、综合治理",
+          "以人为本、预防为主、群防群治",
+          "人民至上、生命至上、源头治理"
+        ],
+        "answer": 0,
+        "explain": "安全生产工作方针是“安全第一、预防为主、综合治理”。"
+      },
+      {
+        "id": "D1Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列不属于“三管三必须”要求的是（　）。",
+        "options": [
+          "管行业必须管安全",
+          "管业务必须管安全",
+          "管生产经营必须管安全",
+          "管教育培训必须管安全"
+        ],
+        "answer": 3,
+        "explain": "“三管三必须”不包括“管教育培训必须管安全”。"
+      },
+      {
+        "id": "D1Q3",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>安全生产工作机制包括（　）。",
+        "options": [
+          "生产经营单位负责",
+          "职工参与",
+          "政府监管",
+          "行业自律",
+          "社会监督"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "explain": "安全生产工作机制为生产经营单位负责、职工参与、政府监管、行业自律和社会监督。"
+      }
+    ],
+    "no": 1,
+    "dateLabel": "2026年12月23日",
+    "recall": "不看资料，复述安全生产工作方针、“三管三必须”和五位一体工作机制。"
+  },
+  "2": {
+    "no": 2,
+    "dateLabel": "2026年12月24日",
+    "recall": "不看资料，复述主要负责人七项法定职责，并区分主要负责人、其他负责人、安全生产管理机构和安全管理人员的职责。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>第一责任人：</strong>生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责；其他负责人对职责范围内的安全生产工作负责。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>主要负责人七项职责：</strong>建立健全并落实全员安全生产责任制，加强安全生产标准化建设；组织制定并实施安全生产规章制度和操作规程；组织制定并实施安全生产教育和培训计划；保证安全生产投入有效实施；组织建立并落实双重预防工作机制，督促检查安全生产工作并及时消除事故隐患；组织制定并实施应急救援预案；及时、如实报告生产安全事故。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>职责表述规律：</strong>主要负责人通常对应“建立健全落实、组织制定实施、保证投入、及时如实报告”等单位层面的最终责任；安全生产管理机构和管理人员更多对应“组织或参与、检查排查、制止纠正、督促落实、记录和评估”。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>其他负责人：</strong>分管生产、设备、技术、经营等工作的负责人，在各自职责范围内承担相应安全生产责任，不能以“安全工作由主要负责人或安全部门负责”为由免除其分管业务范围内的安全管理责任。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>安全管理机构和人员职责：</strong>组织或者参与拟订规章制度、操作规程和应急救援预案；组织或者参与教育培训并如实记录；组织开展危险源辨识评估并督促落实重大危险源管理措施；组织或者参与应急演练；检查安全状况、排查隐患并提出改进建议；制止和纠正违章指挥、强令冒险作业、违反操作规程的行为；督促落实安全生产整改措施。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点一：</strong>应急救援预案由主要负责人“组织制定并实施”；安全管理机构和人员是“组织或者参与”预案拟订、应急演练，不能把具体执行层职责替代主要负责人的法定组织实施责任。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点二：</strong>保证安全生产投入有效实施、及时如实报告事故，属于主要负责人职责；安全管理人员可提出投入建议、协助事故处置，但不是法定的“保证投入”和“及时如实报告”责任主体。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>先定位人员身份，再判断其是否履行法定职责。主要负责人缺失通常从责任制、制度规程、培训、投入、双重预防、隐患消除、应急预案、事故报告七个方面作答；安全管理人员缺失通常从检查、隐患排查、制止违章、教育培训记录、应急演练和整改督促等方面作答。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>主要负责人七项职责；安全管理机构和人员七项职责；“第一责任人”和“其他负责人职责范围内负责”两项定位。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D2Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>依据《安全生产法》，生产经营单位的主要负责人是本单位安全生产（　）。",
+        "options": [
+          "直接责任人",
+          "第一责任人",
+          "次要责任人",
+          "监督责任人"
+        ],
+        "answer": 1,
+        "explain": "主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责。"
+      },
+      {
+        "id": "D2Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列属于生产经营单位主要负责人法定职责的是（　）。",
+        "options": [
+          "制止操作人员违反操作规程的行为",
+          "组织开展危险源辨识和评估",
+          "保证本单位安全生产投入的有效实施",
+          "记录从业人员安全生产教育和培训情况"
+        ],
+        "answer": 2,
+        "explain": "保证安全生产投入有效实施属于主要负责人职责；其余选项更接近安全生产管理机构或管理人员职责。"
+      },
+      {
+        "id": "D2Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>主要负责人组织建立并落实的双重预防工作机制，是指（　）。",
+        "options": [
+          "风险分级管控和隐患排查治理",
+          "政府监管和企业自律",
+          "日常检查和事故调查",
+          "安全教育和应急演练"
+        ],
+        "answer": 0,
+        "explain": "双重预防机制由安全风险分级管控和隐患排查治理构成。"
+      },
+      {
+        "id": "D2Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>下列不属于主要负责人安全生产职责的是（　）。",
+        "options": [
+          "组织制定并实施安全生产规章制度",
+          "组织制定并实施安全生产教育和培训计划",
+          "制止和纠正违章指挥、强令冒险作业行为",
+          "及时、如实报告生产安全事故"
+        ],
+        "answer": 2,
+        "explain": "制止和纠正违章指挥、强令冒险作业、违反操作规程的行为，属于安全生产管理人员职责。"
+      },
+      {
+        "id": "D2Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>关于生产经营单位其他负责人的安全生产责任，下列说法正确的是（　）。",
+        "options": [
+          "安全责任全部由主要负责人承担",
+          "其他负责人只对生产产量负责",
+          "其他负责人对职责范围内的安全生产工作负责",
+          "分管业务负责人无需承担安全管理责任"
+        ],
+        "answer": 2,
+        "explain": "其他负责人对职责范围内的安全生产工作负责，落实“管业务必须管安全”。"
+      },
+      {
+        "id": "D2Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>安全生产管理机构以及安全生产管理人员可以组织或者参与拟订的文件不包括（　）。",
+        "options": [
+          "安全生产规章制度",
+          "操作规程",
+          "生产安全事故应急救援预案",
+          "企业年度经营业绩考核指标"
+        ],
+        "answer": 3,
+        "explain": "安全管理机构和人员组织或参与拟订安全制度、操作规程和应急救援预案；经营业绩考核指标不属于其法定安全文件拟订事项。"
+      },
+      {
+        "id": "D2Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>安全管理人员在检查中发现从业人员违反操作规程时，依法应当（　）。",
+        "options": [
+          "立即予以制止和纠正",
+          "等待班组长处理",
+          "直接解除劳动合同",
+          "在事故发生后再处理"
+        ],
+        "answer": 0,
+        "explain": "安全生产管理人员有权并应当制止和纠正违章指挥、强令冒险作业、违反操作规程的行为。"
+      },
+      {
+        "id": "D2Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>生产经营单位发生生产安全事故后，主要负责人应当（　）。",
+        "options": [
+          "先组织恢复生产，再视情况报告",
+          "及时、如实报告",
+          "由现场人员决定是否报告",
+          "仅向股东报告"
+        ],
+        "answer": 1,
+        "explain": "主要负责人负有及时、如实报告生产安全事故的法定职责，不得隐瞒不报、谎报或者迟报。"
+      },
+      {
+        "id": "D2Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列职责中，属于安全生产管理人员而非主要负责人的是（　）。",
+        "options": [
+          "保证安全生产投入有效实施",
+          "组织开展危险源辨识和评估",
+          "组织制定并实施应急救援预案",
+          "建立健全全员安全生产责任制"
+        ],
+        "answer": 1,
+        "explain": "组织开展危险源辨识和评估属于安全管理机构或人员职责；其余为主要负责人职责。"
+      },
+      {
+        "id": "D2Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>主要负责人组织制定并实施的培训文件是（　）。",
+        "options": [
+          "安全生产教育和培训计划",
+          "员工招聘计划",
+          "设备检修排班表",
+          "产品销售方案"
+        ],
+        "answer": 0,
+        "explain": "主要负责人应组织制定并实施本单位安全生产教育和培训计划。"
+      },
+      {
+        "id": "D2Q11",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>关于应急救援预案职责，下列表述正确的是（　）。",
+        "options": [
+          "由安全管理人员个人制定并由其承担全部实施责任",
+          "主要负责人组织制定并实施，安全管理机构和人员组织或参与拟订、演练",
+          "应急预案不需要演练",
+          "应急预案仅在事故发生后制定"
+        ],
+        "answer": 1,
+        "explain": "主要负责人负责组织制定并实施应急救援预案；安全管理机构和人员组织或参与预案拟订及应急演练。"
+      },
+      {
+        "id": "D2Q12",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>安全生产管理人员对检查中发现的事故隐患，依法应当（　）。",
+        "options": [
+          "提出改进安全生产管理的建议并督促落实整改措施",
+          "直接替代主要负责人保证安全投入",
+          "对隐患整改结果不承担任何督促职责",
+          "只记录但不得提出建议"
+        ],
+        "answer": 0,
+        "explain": "安全管理人员应排查隐患、提出改进建议，并督促落实安全生产整改措施。"
+      },
+      {
+        "id": "D2Q13",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>全员安全生产责任制的考核标准和责任范围，应当明确到（　）。",
+        "options": [
+          "仅主要负责人",
+          "仅安全管理部门",
+          "各岗位责任人员",
+          "仅一线操作人员"
+        ],
+        "answer": 2,
+        "explain": "全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "id": "D2Q14",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业分管生产的副总经理以“安全由安全总监负责”为由，长期不组织排查分管生产线隐患。该说法（　）。",
+        "options": [
+          "正确，分管负责人不承担安全责任",
+          "正确，安全责任仅由安全部门承担",
+          "错误，其他负责人在职责范围内承担相应安全生产责任",
+          "错误，但仅在发生事故后才承担责任"
+        ],
+        "answer": 2,
+        "explain": "其他负责人对职责范围内的安全生产工作负责，分管生产业务的负责人不能以安全部门职责替代自身责任。"
+      },
+      {
+        "id": "D2Q15",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>安全生产管理人员应当如实记录的事项是（　）。",
+        "options": [
+          "安全生产教育和培训情况",
+          "员工家庭住址",
+          "企业商业谈判内容",
+          "产品销售利润"
+        ],
+        "answer": 0,
+        "explain": "安全管理机构或人员组织或参与教育培训，并应如实记录安全生产教育和培训情况。"
+      },
+      {
+        "id": "D2Q16",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列属于主要负责人法定职责的有（　）。",
+        "options": [
+          "建立健全并落实全员安全生产责任制",
+          "加强安全生产标准化建设",
+          "保证安全生产投入有效实施",
+          "及时、如实报告生产安全事故",
+          "制止从业人员违章操作"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "前四项属于主要负责人职责；制止违章操作属于安全管理人员职责。"
+      },
+      {
+        "id": "D2Q17",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>安全生产管理机构以及安全生产管理人员的职责包括（　）。",
+        "options": [
+          "组织或者参与拟订应急救援预案",
+          "组织或者参与应急救援演练",
+          "制止和纠正违章指挥、强令冒险作业行为",
+          "督促落实安全生产整改措施",
+          "及时、如实报告生产安全事故"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "前四项属于安全管理机构和人员职责；及时如实报告事故是主要负责人职责。"
+      },
+      {
+        "id": "D2Q18",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>主要负责人组织建立并落实双重预防工作机制时，相关工作包括（　）。",
+        "options": [
+          "安全风险分级管控",
+          "隐患排查治理",
+          "督促、检查本单位安全生产工作",
+          "及时消除生产安全事故隐患",
+          "替代班组完成日常设备点检"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "双重预防机制包括风险分级管控和隐患排查治理，并要求主要负责人督促检查、及时消除隐患；不意味着替代班组日常点检。"
+      },
+      {
+        "id": "D2Q19",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">案例高频</span><br>事故发生后，主要负责人不得有的行为包括（　）。",
+        "options": [
+          "隐瞒不报",
+          "谎报或者迟报",
+          "故意破坏事故现场",
+          "毁灭有关证据",
+          "及时、如实向有关部门报告"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "主要负责人应及时如实报告；不得隐瞒不报、谎报、迟报，不得故意破坏现场、毁灭证据。"
+      },
+      {
+        "id": "D2Q20",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某制造企业安全管理部门开展的下列工作中，属于其法定职责的有（　）。",
+        "options": [
+          "检查车间安全生产状况",
+          "排查事故隐患并提出改进建议",
+          "督促落实隐患整改措施",
+          "组织或者参与应急救援演练",
+          "保证年度安全生产费用足额提取和有效使用"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "检查、排查、建议、督促整改和参与演练均属于安全管理职责；保证安全投入有效实施是主要负责人职责。"
+      }
+    ]
+  },
+  "3": {
+    "no": 3,
+    "dateLabel": "2026年12月25日",
+    "recall": "不看资料，复述全员安全生产责任制应当明确的三项内容、责任覆盖范围，以及责任制落实不到位的案例答题角度。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>核心定位：</strong>全员安全生产责任制是生产经营单位安全生产责任制的核心制度，强调安全生产责任覆盖全体从业人员，做到“人人有责、各负其责”。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>三项明确内容：</strong>全员安全生产责任制应当明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>责任覆盖范围：</strong>包括主要负责人、其他负责人、各职能部门、车间（工段、区队）、班组以及其他岗位从业人员，不能只覆盖安全管理部门或一线操作岗位。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>监督考核机制：</strong>生产经营单位应当建立相应机制，加强对全员安全生产责任制落实情况的监督考核；考核结果应与薪酬、奖惩、评优评先和岗位任用等管理措施挂钩。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点：</strong>签订安全生产责任书只是责任制落地的形式之一，不能替代责任范围细化、日常检查、教育培训、考核奖惩和问题整改；“责任状已签”不等于责任制已有效落实。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>判断责任制问题时，可从“是否建立全员责任制、是否覆盖所有岗位、责任人员和范围是否清晰、考核标准是否明确、是否开展监督考核、考核结果是否挂钩、是否培训公示并持续修订”七个角度作答。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>责任人员、责任范围、考核标准；全员覆盖；监督考核和考核结果运用。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D3Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>全员安全生产责任制应当明确的内容不包括（　）。",
+        "options": [
+          "各岗位责任人员",
+          "责任范围",
+          "考核标准",
+          "员工家庭财产状况"
+        ],
+        "answer": 3,
+        "explain": "全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "id": "D3Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列关于全员安全生产责任制的说法，正确的是（　）。",
+        "options": [
+          "只约束一线操作人员",
+          "只由安全管理部门负责落实",
+          "覆盖本单位全体从业人员",
+          "主要负责人可以不纳入责任制"
+        ],
+        "answer": 2,
+        "explain": "全员安全生产责任制覆盖全体从业人员，主要负责人也应承担相应法定责任。"
+      },
+      {
+        "id": "D3Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>生产经营单位加强全员安全生产责任制落实情况管理的法定措施是（　）。",
+        "options": [
+          "建立相应机制并开展监督考核",
+          "仅在事故后追究责任",
+          "以口头安排代替制度文件",
+          "将安全责任全部委托给保险公司"
+        ],
+        "answer": 0,
+        "explain": "生产经营单位应建立相应机制，加强对全员安全生产责任制落实情况的监督考核。"
+      },
+      {
+        "id": "D3Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>某企业与各部门签订了安全生产责任书，但未制定岗位责任范围和考核标准，也未开展考核。该做法主要问题是（　）。",
+        "options": [
+          "责任书签订过多，无需其他管理",
+          "责任制缺乏可执行、可考核的具体内容",
+          "已经完全履行全员责任制要求",
+          "安全责任应由员工自行承担"
+        ],
+        "answer": 1,
+        "explain": "签订责任书不能替代责任范围、考核标准、监督检查和考核奖惩等实质管理。"
+      },
+      {
+        "id": "D3Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>全员安全生产责任制中的“全员”不包括（　）。",
+        "options": [
+          "主要负责人",
+          "分管业务负责人",
+          "职能部门管理人员",
+          "与本单位安全生产无关的外部行人"
+        ],
+        "answer": 3,
+        "explain": "“全员”指本单位各岗位从业人员；外部行人不属于企业内部岗位责任体系中的从业人员。"
+      },
+      {
+        "id": "D3Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列考核结果运用方式中，更能体现责任制闭环管理的是（　）。",
+        "options": [
+          "考核结果封存，不与任何管理措施关联",
+          "仅在发生事故后作为罚款依据",
+          "与薪酬、奖惩、评优和岗位管理挂钩",
+          "由被考核人自行决定是否认可"
+        ],
+        "answer": 2,
+        "explain": "责任制考核应与薪酬、奖惩、评优评先和岗位任用等挂钩，形成激励约束。"
+      },
+      {
+        "id": "D3Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>车间主任、班组长在全员安全生产责任制中的责任应当（　）。",
+        "options": [
+          "由安全管理部门代为承担",
+          "在各自岗位责任范围内明确",
+          "仅负责生产产量，不承担安全责任",
+          "发生事故后再临时确定"
+        ],
+        "answer": 1,
+        "explain": "各岗位均应明确责任人员和责任范围，车间、班组管理岗位同样承担相应安全管理职责。"
+      },
+      {
+        "id": "D3Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>全员安全生产责任制考核标准最适宜具备的特点是（　）。",
+        "options": [
+          "抽象、无法衡量",
+          "量化或可核查，便于执行和评价",
+          "完全由员工事后补充",
+          "只适用于年度事故处理"
+        ],
+        "answer": 1,
+        "explain": "考核标准应具体、可核查，能够支持日常监督、定期考核和问题整改。"
+      },
+      {
+        "id": "D3Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>关于安全生产责任制与安全生产规章制度的关系，下列说法正确的是（　）。",
+        "options": [
+          "二者完全无关",
+          "责任制解决岗位责任分工，规章制度解决管理流程和行为要求，二者相互衔接",
+          "只要有责任制，就不需要操作规程",
+          "只要有操作规程，就不需要责任制"
+        ],
+        "answer": 1,
+        "explain": "责任制明确谁负责、负什么责、如何考核；规章制度和操作规程明确具体管理流程与操作要求。"
+      },
+      {
+        "id": "D3Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>企业机构调整、岗位合并或新工艺投入后，对全员安全生产责任制通常应当（　）。",
+        "options": [
+          "保持原有文本不变",
+          "及时评估并修订相关岗位责任和考核标准",
+          "删除全部安全责任条款",
+          "仅在发生事故后修订"
+        ],
+        "answer": 1,
+        "explain": "岗位、工艺、设备和组织机构变化后，应及时更新责任范围和考核标准，避免责任真空。"
+      },
+      {
+        "id": "D3Q11",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>全员安全生产责任制应当明确的内容有（　）。",
+        "options": [
+          "责任人员",
+          "责任范围",
+          "考核标准",
+          "员工个人投资计划"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "法定三项重点为责任人员、责任范围和考核标准。"
+      },
+      {
+        "id": "D3Q12",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列岗位或人员中，应纳入全员安全生产责任制范围的有（　）。",
+        "options": [
+          "主要负责人",
+          "分管生产负责人",
+          "安全管理人员",
+          "班组长和一线员工"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "全员责任制覆盖负责人、管理人员、车间班组和一线从业人员。"
+      },
+      {
+        "id": "D3Q13",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业责任制仅规定“安全由安全部负责”，未明确生产、设备、技术等部门职责。整改措施可包括（　）。",
+        "options": [
+          "按岗位梳理责任范围",
+          "明确考核标准和考核周期",
+          "将考核结果与奖惩挂钩",
+          "把生产业务部门排除在安全责任体系外"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "应落实“管业务必须管安全”，明确各业务部门责任并建立考核闭环。"
+      },
+      {
+        "id": "D3Q14",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>下列属于责任制落实过程管理材料的有（　）。",
+        "options": [
+          "岗位安全责任清单",
+          "责任制考核记录",
+          "考核结果运用和奖惩记录",
+          "责任制培训、公示或告知记录"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "责任清单、考核记录、奖惩记录和培训告知记录均可证明责任制运行情况。"
+      },
+      {
+        "id": "D3Q15",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列情形能够说明全员安全生产责任制可能流于形式的有（　）。",
+        "options": [
+          "只签订责任状但未细化岗位责任",
+          "长期未开展责任制考核",
+          "考核结果不与任何管理措施关联",
+          "岗位调整后未更新责任清单"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述情形均反映责任划分、考核、结果运用和动态更新不足。"
+      }
+    ]
+  },
+  "4": {
+    "no": 4,
+    "dateLabel": "2026年12月26日",
+    "recall": "不看资料，复述安全生产必需资金投入的保证主体、安全费用使用范围，以及工伤保险与安全生产责任保险的区别。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>资金投入保证主体：</strong>生产经营单位应当具备安全生产条件所必需的资金投入，由生产经营单位的决策机构、主要负责人或者个人经营的投资人予以保证。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>投入不足责任：</strong>相关决策机构、主要负责人或者个人经营的投资人对因安全生产所必需资金投入不足导致的后果承担责任。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>安全生产费用：</strong>生产经营单位应当按规定提取和使用安全生产费用，实行专款专用；具体提取、使用和监督管理办法依据国家有关部门规定执行。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>常见使用范围：</strong>安全防护设施、隐患整改、应急救援器材和演练、安全评价评估、安全教育培训、劳动防护用品、安全生产责任保险、安全标准化和安全技术措施等与安全生产直接相关的支出。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>工伤保险：</strong>属于法定社会保险，生产经营单位应当依法为从业人员缴纳工伤保险费。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频</span></div><strong>安全生产责任保险：</strong>属于商业保险机制；属于国家规定的高危行业、领域的生产经营单位，应当投保安全生产责任保险。保障内容通常包括事故伤亡赔偿、第三者损失以及事故预防服务等，不能简单等同于工伤保险。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>看到安全设施缺失、劳动防护用品不达标、隐患无钱整改、培训无法开展等情形，应从“资金投入保证主体是否履职、安全费用是否足额提取、是否专款专用、是否挤占挪用、工伤保险是否依法缴纳、高危行业是否投保安责险”等方面分析。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D4Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>生产经营单位安全生产所必需的资金投入，可由（　）予以保证。",
+        "options": [
+          "决策机构、主要负责人或者个人经营的投资人",
+          "仅由一线员工集资",
+          "仅由保险公司垫付",
+          "由相邻企业无偿承担"
+        ],
+        "answer": 0,
+        "explain": "法定保证主体为决策机构、主要负责人或者个人经营的投资人。"
+      },
+      {
+        "id": "D4Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>因安全生产必需资金投入不足导致事故后果的，由（　）承担相应责任。",
+        "options": [
+          "决策机构、主要负责人或者个人经营的投资人",
+          "受害从业人员自行",
+          "设备供应商无条件承担",
+          "社区居民共同承担"
+        ],
+        "answer": 0,
+        "explain": "资金投入保证主体对投入不足导致的后果承担责任。"
+      },
+      {
+        "id": "D4Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>安全生产费用的使用原则是（　）。",
+        "options": [
+          "可随时用于发放经营奖金",
+          "专款专用并按规定范围使用",
+          "仅用于购买办公用品",
+          "当年未用完必须全部上缴财政且不得结转"
+        ],
+        "answer": 1,
+        "explain": "安全生产费用应按规定提取、使用和管理，做到专款专用，不得挤占、挪用。"
+      },
+      {
+        "id": "D4Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列支出中，通常可纳入安全生产费用使用范围的是（　）。",
+        "options": [
+          "隐患整改和安全防护设施维护",
+          "企业产品广告代言费",
+          "管理层非公务旅游费用",
+          "与安全无关的厂房装修升级"
+        ],
+        "answer": 0,
+        "explain": "隐患整改、安全防护设施、培训、应急器材和劳动防护用品等属于安全费用常见使用范围。"
+      },
+      {
+        "id": "D4Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>关于工伤保险，下列说法正确的是（　）。",
+        "options": [
+          "属于商业自愿保险",
+          "生产经营单位应依法为从业人员缴纳",
+          "员工自愿放弃后企业即可永久免除缴费义务",
+          "只在高危行业需要缴纳"
+        ],
+        "answer": 1,
+        "explain": "工伤保险是法定社会保险，企业应依法参保缴费，不能以员工放弃为由免除。"
+      },
+      {
+        "id": "D4Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频</span><br>属于国家规定高危行业、领域的生产经营单位，对安全生产责任保险的义务是（　）。",
+        "options": [
+          "应当按规定投保",
+          "可投保也可不投保且无任何约束",
+          "只需为管理层投保",
+          "以工伤保险替代后仍必须再购买同一商业产品"
+        ],
+        "answer": 0,
+        "explain": "高危行业、领域生产经营单位应当依法投保安全生产责任保险。"
+      },
+      {
+        "id": "D4Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>某企业将安全生产费用用于发放销售提成，导致隐患整改资金不足。该行为属于（　）。",
+        "options": [
+          "正常经营自主权，不影响安全投入",
+          "挤占、挪用安全生产费用",
+          "安全生产费用结余分配",
+          "提高安全投入使用效率"
+        ],
+        "answer": 1,
+        "explain": "安全生产费用应专款专用，用于销售提成属于挤占挪用。"
+      },
+      {
+        "id": "D4Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>企业为从业人员配备符合标准的劳动防护用品，相关费用通常（　）。",
+        "options": [
+          "由从业人员自行承担",
+          "纳入安全生产投入或安全生产费用保障",
+          "从员工工资中扣除",
+          "由班组集体分摊"
+        ],
+        "answer": 1,
+        "explain": "劳动防护用品属于安全生产保障投入，不得将相关费用违法转嫁给从业人员。"
+      },
+      {
+        "id": "D4Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>安全生产责任保险与工伤保险的主要区别是（　）。",
+        "options": [
+          "二者性质、保障机制和服务内容不同",
+          "二者完全相同",
+          "工伤保险只赔偿企业财产损失",
+          "安责险是法定社会保险"
+        ],
+        "answer": 0,
+        "explain": "工伤保险是社会保险；安责险是商业保险机制，并可结合事故预防服务，二者不能混同。"
+      },
+      {
+        "id": "D4Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业安全管理人员多次申请更换失效报警器，主要负责人以经营困难为由长期不安排资金。发生事故后，责任分析应首先关注（　）。",
+        "options": [
+          "报警器供应商的广告宣传",
+          "安全必需资金投入是否得到保证",
+          "员工是否会使用手机报警",
+          "事故当天天气情况"
+        ],
+        "answer": 1,
+        "explain": "主要负责人或相应决策主体应保证安全投入；长期不提供整改资金属于投入保障缺失。"
+      },
+      {
+        "id": "D4Q11",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>安全生产必需资金投入的保证主体包括（　）。",
+        "options": [
+          "决策机构",
+          "主要负责人",
+          "个人经营的投资人",
+          "无关第三方"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "法定主体为决策机构、主要负责人和个人经营的投资人。"
+      },
+      {
+        "id": "D4Q12",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列可作为安全生产费用使用方向的有（　）。",
+        "options": [
+          "安全防护设施建设和维护",
+          "安全教育培训",
+          "应急救援器材配备和应急演练",
+          "隐患排查治理和整改"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述事项均属于常见安全生产投入和费用使用范围。"
+      },
+      {
+        "id": "D4Q13",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>关于工伤保险和安全生产责任保险，下列表述正确的有（　）。",
+        "options": [
+          "工伤保险依法强制参保",
+          "高危行业领域应按规定投保安责险",
+          "安责险可提供事故预防等相关服务",
+          "投保任一保险后均无需进行隐患整改"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "保险不能替代风险管控和隐患治理；参保后仍应履行安全生产主体责任。"
+      },
+      {
+        "id": "D4Q14",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>下列情形反映安全投入不到位的有（　）。",
+        "options": [
+          "重大隐患长期无整改资金",
+          "劳动防护用品不符合标准且未更换",
+          "安全培训和应急演练无经费保障",
+          "安全设施设备失效后长期带病运行"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述情形均可从资金保证、费用提取使用和安全条件保障角度分析。"
+      },
+      {
+        "id": "D4Q15",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>证明企业安全生产费用规范管理的材料可包括（　）。",
+        "options": [
+          "费用提取和使用台账",
+          "安全设施、培训和劳保采购凭证",
+          "隐患整改资金审批记录",
+          "费用挪用和虚假列支说明"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "台账、采购凭证和审批记录可证明专款专用；挪用和虚假列支属于违规证据。"
+      }
+    ]
+  }
+};
+
+  var activeDayNo = 2;
+  var learningDay = learningDays[activeDayNo];
+
+  var defaultState = {
+    checkins: {},
+    answers: {},
+    wrong: [],
+    notes: {},
+    wrongFilter: 'all',
+    notifyEnabled: false,
+    selectedDay: 2,
+    calendarYear: 2026,
+    calendarMonth: 11
+  };
+
+  function plainQuestionText(html) {
+    return String(html == null ? '' : html)
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]*>/g, '')
+      .replace(/（\s*）/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function normalizeState(data) {
+    var merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), data || {});
+    if (Array.isArray(merged.wrong)) {
+      merged.wrong.forEach(function (item) {
+        if (item && item.qid && /<[^>]+>/.test(item.title || '')) {
+          item.title = plainQuestionText(item.title);
+        }
+      });
+    }
+    return merged;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultState));
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+
+  var state = loadState();
+  if (!learningDays[state.selectedDay]) state.selectedDay = 2;
+  var activeDayNo = state.selectedDay;
+  learningDay = learningDays[activeDayNo];
+  if (!state.calendarYear || state.calendarMonth === undefined) {
+    state.calendarYear = new Date().getFullYear();
+    state.calendarMonth = new Date().getMonth();
+  }
+  var selected = {};
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function $(id) { return document.getElementById(id); }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+  function dayDiff(a, b) { return Math.floor((a - b) / 86400000); }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function calcStreak() {
+    var streak = 0;
+    var d = new Date();
+    if (!state.checkins[dateKey(d)]) d.setDate(d.getDate() - 1);
+    while (state.checkins[dateKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    return streak;
+  }
+  function dateKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function dayDate(dayNo) {
+    var d = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate());
+    d.setDate(d.getDate() + dayNo - 1);
+    return d;
+  }
+  function dayDateKey(dayNo) { return dateKey(dayDate(dayNo)); }
+  function checkinForDay(dayNo) {
+    var key = dayDateKey(dayNo);
+    if (state.checkins[key] && state.checkins[key].day === dayNo) return state.checkins[key];
+    return Object.keys(state.checkins).map(function(k){ return state.checkins[k]; })
+      .find(function(c){ return c && c.day === dayNo; });
+  }
+  function availableDayNos() { return Object.keys(learningDays).map(Number).sort(function(a,b){ return a-b; }); }
+
+  function renderHero() {
+    var dayNo = activeDayNo;
+    var item = curriculum[dayNo - 1] || { day: dayNo, title: learningDay.title || '学习内容', subject: '法律法规' };
+    var scheduledKey = dayDateKey(dayNo);
+    var today = todayKey();
+    var done = !!checkinForDay(dayNo);
+    var statusText = '今日可学';
+    var statusClass = 'orange';
+    if (done) {
+      statusText = '已完成';
+      statusClass = 'green';
+    } else if (scheduledKey > today) {
+      statusText = '未到计划日，可提前学';
+      statusClass = 'gray';
+    } else if (scheduledKey < today) {
+      statusText = '可补学';
+      statusClass = 'orange';
+    }
+    $('heroDate').textContent = (learningDay.dateLabel || scheduledKey) + ' · D' + dayNo + ' · ' + item.subject;
+    $('heroTitle').textContent = '注安每日学习';
+    $('daySubject').textContent = item.subject;
+    $('dayTitle').textContent = 'D' + item.day + '｜' + item.title;
+    $('dayStatus').textContent = statusText;
+    $('dayStatus').className = 'tag ' + statusClass;
+    $('switchIndicator').textContent = 'D' + dayNo;
+    $('switchDate').textContent = learningDay.dateLabel || scheduledKey;
+    var days = availableDayNos();
+    var minDay = days[0], maxDay = days[days.length - 1];
+    $('prevDay').disabled = !learningDays[dayNo - 1] || dayNo <= minDay;
+    $('nextDay').disabled = !learningDays[dayNo + 1] || dayNo >= maxDay;
+    $('finishDay').textContent = done ? '重新保存D' + dayNo + '完成记录' : '完成D' + dayNo + '学习';
+    $('statStreak').textContent = calcStreak();
+    $('statDone').textContent = Object.keys(state.checkins).length;
+    var ans = Object.keys(state.answers);
+    var correct = ans.filter(function(id){ return state.answers[id].correct; }).length;
+    $('statRate').textContent = ans.length ? Math.round(correct / ans.length * 100) + '%' : '--';
+    $('statWrong').textContent = state.wrong.filter(function(w){ return !w.mastered; }).length;
+    $('dailyNote').value = state.notes['D' + dayNo] || '';
+  }
+
+  function renderCard() {
+    $('cardContent').innerHTML = learningDay.card.map(function (b) {
+      return '<div class="point ' + (b.type === 'warn' ? 'warn' : '') + '">' + b.html + '</div>';
+    }).join('') + '<h3>今日回忆</h3><div class="point">' + learningDay.recall + '</div>';
+  }
+
+  function isAnswerCorrect(q, chosen) {
+    if (Array.isArray(q.answer)) {
+      if (!Array.isArray(chosen)) return false;
+      var a = q.answer.slice().sort().join(',');
+      var b = chosen.slice().sort().join(',');
+      return a === b;
+    }
+    return chosen === q.answer;
+  }
+
+  function renderQuiz() {
+    var wrap = $('quizWrap');
+    wrap.innerHTML = learningDay.questions.map(function (q, qi) {
+      var saved = state.answers[q.id];
+      var hasDraft = Object.prototype.hasOwnProperty.call(selected, q.id)
+        && selected[q.id] !== undefined
+        && selected[q.id] !== null;
+      var chosen = hasDraft
+        ? selected[q.id]
+        : (saved ? saved.chosen : (Array.isArray(q.answer) ? [] : null));
+      var submitted = !!saved;
+      var options = q.options.map(function (op, oi) {
+        var cls = 'option';
+        if (submitted) {
+          cls += ' disabled';
+          var correctIndexes = Array.isArray(q.answer) ? q.answer : [q.answer];
+          if (correctIndexes.indexOf(oi) >= 0) cls += ' correct';
+          var chosenArr = Array.isArray(chosen) ? chosen : (chosen === null ? [] : [chosen]);
+          if (chosenArr.indexOf(oi) >= 0 && correctIndexes.indexOf(oi) < 0) cls += ' wrong';
+        } else if (Array.isArray(chosen) ? chosen.indexOf(oi) >= 0 : chosen === oi) {
+          cls += ' selected';
+        }
+        return '<div class="' + cls + '" data-q="' + q.id + '" data-i="' + oi + '">' + String.fromCharCode(65+oi) + '. ' + op + '</div>';
+      }).join('');
+      return '<div class="question" data-qid="' + q.id + '">' +
+        '<div class="q-title"><span class="q-type">[' + q.type + ']</span>' + q.title + '</div>' +
+        '<div class="options">' + options + '</div>' +
+        '<button class="btn primary full submit-q" data-q="' + q.id + '" style="margin-top:10px;' + (submitted ? 'display:none' : '') + '">提交答案</button>' +
+        '<div class="explain ' + (submitted ? 'show' : '') + '"><b>解析：</b>' + q.explain + '</div>' +
+      '</div>';
+    }).join('');
+
+    wrap.querySelectorAll('.option').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var qid = el.dataset.q;
+        var qi = Number(el.dataset.i);
+        var q = learningDay.questions.find(function(x){ return x.id === qid; });
+        if (state.answers[qid]) return;
+        if (Array.isArray(q.answer)) {
+          if (!Array.isArray(selected[qid])) selected[qid] = [];
+          var arr = selected[qid];
+          var pos = arr.indexOf(qi);
+          if (pos >= 0) arr.splice(pos, 1); else arr.push(qi);
+        } else {
+          selected[qid] = qi;
+        }
+        renderQuiz();
+      });
+    });
+    wrap.querySelectorAll('.submit-q').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qid = btn.dataset.q;
+        var q = learningDay.questions.find(function(x){ return x.id === qid; });
+        var chosen = selected[qid];
+        if (chosen === undefined || chosen === null || (Array.isArray(chosen) && chosen.length === 0)) {
+          toast('请先选择答案'); return;
+        }
+        var correct = isAnswerCorrect(q, chosen);
+        state.answers[qid] = { chosen: chosen, correct: correct, time: new Date().toISOString() };
+        if (!correct) addWrongFromQuestion(q, chosen);
+        saveState(); renderQuiz(); renderHero(); renderWrong();
+        toast(correct ? '回答正确' : '已加入错题本');
+      });
+    });
+  }
+
+  function answerText(q, indexes) {
+    var arr = Array.isArray(indexes) ? indexes : [indexes];
+    return arr.filter(function(i){ return i !== null && i !== undefined; }).map(function(i){ return String.fromCharCode(65+i); }).join('、');
+  }
+  function addWrongFromQuestion(q, chosen) {
+    if (state.wrong.some(function(w){ return w.qid === q.id && !w.mastered; })) return;
+    state.wrong.unshift({
+      id: 'W' + Date.now() + Math.floor(Math.random()*100),
+      qid: q.id,
+      title: plainQuestionText(q.title),
+      myAnswer: answerText(q, chosen),
+      correctAnswer: answerText(q, q.answer),
+      reason: '待归类',
+      basis: q.explain,
+      time: todayKey(),
+      mastered: false,
+      review: ['次日','第3天','第7天','第15天']
+    });
+  }
+
+  function renderCalendar() {
+    var year = state.calendarYear;
+    var month = state.calendarMonth;
+    $('calTitle').textContent = year + '年' + (month + 1) + '月';
+    var firstWeekday = new Date(year, month, 1).getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var today = todayKey();
+    var html = '';
+
+    for (var i = 0; i < firstWeekday; i++) {
+      html += '<div class="cal-cell blank"></div>';
+    }
+    for (var dateNum = 1; dateNum <= daysInMonth; dateNum++) {
+      var date = new Date(year, month, dateNum);
+      var key = dateKey(date);
+      var diff = dayDiff(date, START_DATE);
+      var dayNo = diff + 1;
+      var hasContent = dayNo >= 1 && !!learningDays[dayNo] && key === dayDateKey(dayNo);
+      var done = hasContent && !!checkinForDay(dayNo);
+      var cls = 'cal-cell';
+      var dn = '';
+      if (hasContent) {
+        cls += ' content';
+        dn = '<span class="cal-dn">D' + dayNo + '</span>';
+      } else {
+        cls += ' disabled';
+      }
+      if (done) cls += ' done';
+      if (dayNo === activeDayNo && hasContent) cls += ' selected';
+      if (key === today) cls += ' today';
+      html += '<div class="' + cls + '"' + (hasContent ? ' data-jump-day="' + dayNo + '" role="button" tabindex="0"' : '') + '>' +
+        '<span class="cal-date">' + dateNum + '</span>' + dn + '</div>';
+    }
+    $('calendarGrid').innerHTML = html;
+    $('calendarGrid').querySelectorAll('[data-jump-day]').forEach(function (cell) {
+      cell.addEventListener('click', function () { jumpToDay(Number(cell.dataset.jumpDay)); });
+    });
+  }
+
+  function renderPlan() {
+    $('planList').innerHTML = curriculum.map(function (item) {
+      var done = !!checkinForDay(item.day);
+      var hasContent = !!learningDays[item.day];
+      var cls = 'plan-item';
+      if (item.day === activeDayNo) cls += ' current';
+      if (done) cls += ' done';
+      if (hasContent) cls += ' clickable';
+      var status = hasContent
+        ? '<span class="tag green">已内置，点击学习</span>'
+        : '<span class="tag gray">按计划更新</span>';
+      return '<div class="' + cls + '"' + (hasContent ? ' data-jump-day="' + item.day + '" role="button" tabindex="0"' : '') + '>' +
+        '<div class="day-no">D' + item.day + '</div>' +
+        '<div class="plan-main"><b>' + item.title + '</b><small>' + item.subject + '</small><div style="margin-top:6px">' + status + '</div></div>' +
+      '</div>';
+    }).join('');
+    $('planList').querySelectorAll('[data-jump-day]').forEach(function (row) {
+      row.addEventListener('click', function () { jumpToDay(Number(row.dataset.jumpDay)); });
+    });
+  }
+
+  function jumpToDay(dayNo) {
+    if (!learningDays[dayNo]) {
+      toast('该日内容尚未内置');
+      return;
+    }
+    activeDayNo = dayNo;
+    learningDay = learningDays[dayNo];
+    state.selectedDay = dayNo;
+    var d = dayDate(dayNo);
+    state.calendarYear = d.getFullYear();
+    state.calendarMonth = d.getMonth();
+    selected = {};
+    saveState();
+    renderAll();
+    switchView('today');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderWrong() {
+    var filter = state.wrongFilter;
+    $('filterAll').className = 'tag ' + (filter === 'all' ? 'orange' : 'gray');
+    $('filterUn').className = 'tag ' + (filter === 'unmastered' ? 'red' : 'gray');
+    $('filterDone').className = 'tag ' + (filter === 'mastered' ? 'green' : 'gray');
+    var list = state.wrong.filter(function (w) {
+      if (filter === 'mastered') return w.mastered;
+      if (filter === 'unmastered') return !w.mastered;
+      return true;
+    });
+    if (!list.length) {
+      $('wrongList').innerHTML = '<div class="empty"><div class="icon">✅</div><p>当前没有符合条件的错题。</p><p>答题错误后会自动进入这里，也可以手动补录。</p></div>';
+      return;
+    }
+    $('wrongList').innerHTML = list.map(function (w) {
+      return '<div class="wrong-item ' + (w.mastered ? 'mastered' : '') + '">' +
+        '<div class="wrong-head"><div class="wrong-q">' + escapeHtml(w.title) + '</div>' +
+        '<span class="tag ' + (w.mastered ? 'green' : 'red') + '">' + (w.mastered ? '已掌握' : '未掌握') + '</span></div>' +
+        '<div class="wrong-meta">我的答案：' + escapeHtml(w.myAnswer || '未记录') + '　正确答案：' + escapeHtml(w.correctAnswer || '见解析') + '</div>' +
+        '<div class="wrong-meta">错因：' + escapeHtml(w.reason) + '｜记录：' + w.time + '</div>' +
+        '<div class="wrong-meta">' + escapeHtml(w.basis || '') + '</div>' +
+        '<div class="wrong-actions">' +
+          '<button class="mini-btn green" data-master="' + w.id + '">' + (w.mastered ? '取消掌握' : '标记已掌握') + '</button>' +
+          '<button class="mini-btn gray" data-del="' + w.id + '">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    $('wrongList').querySelectorAll('[data-master]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var w = state.wrong.find(function(x){ return x.id === b.dataset.master; });
+        if (w) w.mastered = !w.mastered;
+        saveState(); renderWrong(); renderHero();
+      });
+    });
+    $('wrongList').querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.wrong = state.wrong.filter(function(x){ return x.id !== b.dataset.del; });
+        saveState(); renderWrong(); renderHero(); toast('已删除');
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    $('view-' + name).classList.add('active');
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.view === name); });
+  }
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () { switchView(t.dataset.view); });
+  });
+  $('resetQuiz').addEventListener('click', function () {
+    learningDay.questions.forEach(function (q) { delete state.answers[q.id]; });
+    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D' + activeDayNo + '答题');
+  });
+  $('finishDay').addEventListener('click', function () {
+    state.checkins[dayDateKey(activeDayNo)] = { day: activeDayNo, time: new Date().toISOString() };
+    saveState(); renderHero(); renderPlan(); renderCalendar(); toast('D' + activeDayNo + '学习记录已保存');
+  });
+  $('dailyNote').addEventListener('input', function () {
+    state.notes['D' + activeDayNo] = $('dailyNote').value; saveState();
+  });
+  $('prevDay').addEventListener('click', function () { jumpToDay(activeDayNo - 1); });
+  $('nextDay').addEventListener('click', function () { jumpToDay(activeDayNo + 1); });
+  $('calPrev').addEventListener('click', function () {
+    var m = state.calendarMonth - 1;
+    if (m < 0) { state.calendarMonth = 11; state.calendarYear--; } else { state.calendarMonth = m; }
+    saveState(); renderCalendar();
+  });
+  $('calNext').addEventListener('click', function () {
+    var m = state.calendarMonth + 1;
+    if (m > 11) { state.calendarMonth = 0; state.calendarYear++; } else { state.calendarMonth = m; }
+    saveState(); renderCalendar();
+  });
+  $('addManualWrong').addEventListener('click', function () {
+    var q = $('manualQ').value.trim(), a = $('manualA').value.trim(), type = $('manualType').value;
+    if (!q || !a) { toast('请填写考点和正确依据'); return; }
+    state.wrong.unshift({
+      id: 'W' + Date.now(), title: q, myAnswer: '手动录入', correctAnswer: a,
+      reason: type, basis: '', time: todayKey(), mastered: false, review: ['次日','第3天','第7天','第15天']
+    });
+    $('manualQ').value = ''; $('manualA').value = '';
+    saveState(); renderWrong(); renderHero(); toast('已加入错题本');
+  });
+  ['all','unmastered','mastered'].forEach(function(f){
+    var el = $('filter' + f.charAt(0).toUpperCase() + f.slice(1));
+    if (el) el.addEventListener('click', function(){ state.wrongFilter = f; saveState(); renderWrong(); });
+  });
+  $('exportData').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '注安学习备份_' + todayKey() + '.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        state = normalizeState(data);
+        saveState(); renderAll(); toast('导入成功');
+      } catch (err) { toast('备份文件格式不正确'); }
+    };
+    reader.readAsText(file);
+  });
+  $('enableNotify').addEventListener('click', function () {
+    if (!('Notification' in window)) { toast('当前浏览器不支持通知'); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm === 'granted') {
+        state.notifyEnabled = true; saveState();
+        new Notification('注安学习提醒已开启', { body: '请保持本页面打开；每日内容以豆包07:30推送为准。' });
+        toast('浏览器提醒已开启');
+      } else { toast('未获得通知权限'); }
+    });
+  });
+
+  function initSyncPanel() {
+    var summary = $('syncSummary');
+    var btnNow = $('syncNowBtn');
+    var btnSource = $('syncSourceBtn');
+    var btnReset = $('syncResetBtn');
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function timeText(ts) {
+      if (!ts) return '暂无';
+      var d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return '暂无';
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' +
+        pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function render(info) {
+      if (!info) return;
+      if (!info.native) {
+        summary.innerHTML = '当前为浏览器网页版，远程同步需安装安卓 App。网页版可通过重新发布链接更新。';
+        return;
+      }
+      var html = [];
+      html.push(info.configured ? '远程内容源：<b>已配置</b>' : '远程内容源：<b>未配置</b>，当前使用安装包内置内容。');
+      html.push('内容版本：<b>' + (info.versionName ? esc(info.versionName) : '内置版本') + '</b>');
+      html.push('上次检查：' + timeText(info.lastCheckAt));
+      html.push('成功同步：' + timeText(info.lastSuccessAt));
+      if (info.message) html.push('同步状态：' + esc(info.message));
+      summary.innerHTML = html.join('<br>');
+      btnNow.disabled = !!info.running;
+    }
+
+    if (window.CSESync) {
+      window.__cseSyncEvent = render;
+      try { render(JSON.parse(window.CSESync.getInfo())); } catch (e) { render({ native: true, configured: false }); }
+      btnNow.addEventListener('click', function () {
+        window.CSESync.syncNow();
+        toast('正在检查内容更新');
+      });
+      btnSource.addEventListener('click', function () { window.CSESync.configureSource(); });
+      btnReset.addEventListener('click', function () { window.CSESync.resetBundle(); });
+    } else {
+      render({ native: false });
+      btnNow.addEventListener('click', function () { toast('请使用安卓 App 内同步功能'); });
+      btnSource.addEventListener('click', function () { toast('请使用安卓 App 内同步功能'); });
+      btnReset.addEventListener('click', function () { toast('网页版无需恢复内置内容'); });
+    }
+  }
+
+  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderCalendar(); renderWrong(); }
+  renderAll();
+  initSyncPanel();
+})();
+</script>
+</body>
+</html>

@@ -127,6 +127,32 @@
     .lv-b { background: var(--blue-light); color: var(--blue-dark); }
     .lv-c { background: #EEF1F5; color: var(--muted); }
     .freq { background: #F0EAFE; color: #6941C6; }
+    .day-switch { display: grid; grid-template-columns: 92px 1fr 92px; gap: 8px; align-items: center; margin: 4px 0 13px; }
+    .day-switch button { border: 1px solid var(--line); background: #F8FBFF; color: var(--blue-dark); border-radius: 11px; padding: 9px 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .day-switch button:disabled { opacity: .42; cursor: not-allowed; }
+    .day-switch-center { text-align: center; min-width: 0; }
+    .day-switch-center b { display: block; font-size: 14px; color: var(--blue-dark); }
+    .day-switch-center small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-head b { font-size: 15px; color: var(--blue-dark); }
+    .cal-nav { width: 34px; height: 32px; border: 1px solid var(--line); background: #F8FBFF; border-radius: 10px; color: var(--blue-dark); font-weight: 900; cursor: pointer; }
+    .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-week span { text-align: center; font-size: 11px; color: var(--muted); font-weight: 800; padding: 4px 0; }
+    .cal-cell { position: relative; min-height: 43px; border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 5px 3px; text-align: center; color: #344054; }
+    .cal-cell .cal-date { display: block; font-size: 12px; font-weight: 800; line-height: 1.2; }
+    .cal-cell .cal-dn { display: block; margin-top: 3px; font-size: 10px; color: var(--blue); font-weight: 800; }
+    .cal-cell.blank { border: 0; background: transparent; }
+    .cal-cell.content { cursor: pointer; background: #F8FBFF; border-color: #C9DDF2; }
+    .cal-cell.content:active { transform: scale(.97); }
+    .cal-cell.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,91,172,.12); background: var(--blue-light); }
+    .cal-cell.done { background: var(--green-bg); border-color: #A6E4C3; }
+    .cal-cell.done .cal-dn { color: var(--green); }
+    .cal-cell.today::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+    .cal-cell.disabled { opacity: .42; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+    .cal-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .plan-item.clickable { cursor: pointer; }
+    .plan-item.clickable:active { background: #F8FBFF; }
   </style>
 </head>
 <body>
@@ -155,6 +181,14 @@
           <span class="tag" id="daySubject">法律法规</span>
           <span class="tag green" id="dayStatus">今日可学</span>
           <span class="tag gray">建议75—90分钟</span>
+        </div>
+        <div class="day-switch">
+          <button id="prevDay" type="button">‹ 前一天</button>
+          <div class="day-switch-center">
+            <b id="switchIndicator">D2</b>
+            <small id="switchDate">2026年12月24日</small>
+          </div>
+          <button id="nextDay" type="button">后一天 ›</button>
         </div>
         <h2 id="dayTitle">D2｜主要负责人安全生产职责</h2>
         <div id="cardContent"></div>
@@ -220,6 +254,25 @@
           <p>2027.9.21至考前，整卷模拟、错题三刷、数字期限和案例模板集中背诵。</p>
         </div>
       </div>
+      <div class="card">
+        <h2>学习日历</h2>
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" type="button" aria-label="上一月">‹</button>
+          <b id="calTitle">2026年12月</b>
+          <button class="cal-nav" id="calNext" type="button" aria-label="下一月">›</button>
+        </div>
+        <div class="cal-week">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+          <span><i style="background:#F8FBFF;border:1px solid #C9DDF2"></i>可学习</span>
+          <span><i style="background:var(--green-bg);border:1px solid #A6E4C3"></i>已完成</span>
+          <span><i style="background:var(--blue-light);border:1px solid var(--blue)"></i>当前查看</span>
+          <span>仅已内置内容的日期可点击</span>
+        </div>
+      </div>
+
       <div class="card">
         <h2>前14天顺序</h2>
         <div id="planList"></div>
@@ -337,124 +390,934 @@
     { day: 14, title: '第二周混合测试与错题复盘', subject: '周测' }
   ];
 
-  var learningDay = {
-    no: 2,
-    dateLabel: '2026年12月24日',
-    recall: '不看资料，复述主要负责人七项法定职责，并区分主要负责人、其他负责人、安全生产管理机构和安全管理人员的职责。',
-    card: [
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>第一责任人：</strong>生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责；其他负责人对职责范围内的安全生产工作负责。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">案例高频</span></div><strong>主要负责人七项职责：</strong>建立健全并落实全员安全生产责任制，加强安全生产标准化建设；组织制定并实施安全生产规章制度和操作规程；组织制定并实施安全生产教育和培训计划；保证安全生产投入有效实施；组织建立并落实双重预防工作机制，督促检查安全生产工作并及时消除事故隐患；组织制定并实施应急救援预案；及时、如实报告生产安全事故。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>职责表述规律：</strong>主要负责人通常对应“建立健全落实、组织制定实施、保证投入、及时如实报告”等单位层面的最终责任；安全生产管理机构和管理人员更多对应“组织或参与、检查排查、制止纠正、督促落实、记录和评估”。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>其他负责人：</strong>分管生产、设备、技术、经营等工作的负责人，在各自职责范围内承担相应安全生产责任，不能以“安全工作由主要负责人或安全部门负责”为由免除其分管业务范围内的安全管理责任。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">高频</span></div><strong>安全管理机构和人员职责：</strong>组织或者参与拟订规章制度、操作规程和应急救援预案；组织或者参与教育培训并如实记录；组织开展危险源辨识评估并督促落实重大危险源管理措施；组织或者参与应急演练；检查安全状况、排查隐患并提出改进建议；制止和纠正违章指挥、强令冒险作业、违反操作规程的行为；督促落实安全生产整改措施。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-b">B理解辨识</span><span class="lv freq">高频易错</span></div><strong>易混点一：</strong>应急救援预案由主要负责人“组织制定并实施”；安全管理机构和人员是“组织或者参与”预案拟订、应急演练，不能把具体执行层职责替代主要负责人的法定组织实施责任。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-b">B理解辨识</span><span class="lv freq">高频易错</span></div><strong>易混点二：</strong>保证安全生产投入有效实施、及时如实报告事故，属于主要负责人职责；安全管理人员可提出投入建议、协助事故处置，但不是法定的“保证投入”和“及时如实报告”责任主体。' },
-      { type: 'warn', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">案例高频</span></div><strong>案例答题模板：</strong>先定位人员身份，再判断其是否履行法定职责。主要负责人缺失通常从责任制、制度规程、培训、投入、双重预防、隐患消除、应急预案、事故报告七个方面作答；安全管理人员缺失通常从检查、隐患排查、制止违章、教育培训记录、应急演练和整改督促等方面作答。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">今日必背</span></div>主要负责人七项职责；安全管理机构和人员七项职责；“第一责任人”和“其他负责人职责范围内负责”两项定位。' }
+  var learningDays = {
+  "1": {
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>安全生产工作方针：</strong>安全第一、预防为主、综合治理，从源头上防范化解重大安全风险。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>首要理念：</strong>以人为本，坚持人民至上、生命至上，把保护人民生命安全摆在首位。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>“三管三必须”：</strong>管行业必须管安全、管业务必须管安全、管生产经营必须管安全。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>工作机制：</strong>生产经营单位负责、职工参与、政府监管、行业自律和社会监督。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频易错</span></div><strong>易错提示：</strong>“管生产经营必须管安全”不能简写为“管生产必须管安全”；工作机制五个主体中，多选题易遗漏“行业自律”。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>方针12字、“三管三必须”三个分句、工作机制五个主体。"
+      }
     ],
-    questions: [
+    "questions": [
       {
-        id: 'D2Q1', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>依据《安全生产法》，生产经营单位的主要负责人是本单位安全生产（　）。',
-        options: ['直接责任人', '第一责任人', '次要责任人', '监督责任人'],
-        answer: 1, explain: '主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责。'
+        "id": "D1Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>我国安全生产工作的方针是（　）。",
+        "options": [
+          "安全第一、预防为主、综合治理",
+          "安全第一、防治结合、综合治理",
+          "以人为本、预防为主、群防群治",
+          "人民至上、生命至上、源头治理"
+        ],
+        "answer": 0,
+        "explain": "安全生产工作方针是“安全第一、预防为主、综合治理”。"
       },
       {
-        id: 'D2Q2', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列属于生产经营单位主要负责人法定职责的是（　）。',
-        options: ['制止操作人员违反操作规程的行为', '组织开展危险源辨识和评估', '保证本单位安全生产投入的有效实施', '记录从业人员安全生产教育和培训情况'],
-        answer: 2, explain: '保证安全生产投入有效实施属于主要负责人职责；其余选项更接近安全生产管理机构或管理人员职责。'
+        "id": "D1Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列不属于“三管三必须”要求的是（　）。",
+        "options": [
+          "管行业必须管安全",
+          "管业务必须管安全",
+          "管生产经营必须管安全",
+          "管教育培训必须管安全"
+        ],
+        "answer": 3,
+        "explain": "“三管三必须”不包括“管教育培训必须管安全”。"
       },
       {
-        id: 'D2Q3', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>主要负责人组织建立并落实的双重预防工作机制，是指（　）。',
-        options: ['风险分级管控和隐患排查治理', '政府监管和企业自律', '日常检查和事故调查', '安全教育和应急演练'],
-        answer: 0, explain: '双重预防机制由安全风险分级管控和隐患排查治理构成。'
+        "id": "D1Q3",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>安全生产工作机制包括（　）。",
+        "options": [
+          "生产经营单位负责",
+          "职工参与",
+          "政府监管",
+          "行业自律",
+          "社会监督"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "explain": "安全生产工作机制为生产经营单位负责、职工参与、政府监管、行业自律和社会监督。"
+      }
+    ],
+    "no": 1,
+    "dateLabel": "2026年12月23日",
+    "recall": "不看资料，复述安全生产工作方针、“三管三必须”和五位一体工作机制。"
+  },
+  "2": {
+    "no": 2,
+    "dateLabel": "2026年12月24日",
+    "recall": "不看资料，复述主要负责人七项法定职责，并区分主要负责人、其他负责人、安全生产管理机构和安全管理人员的职责。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>第一责任人：</strong>生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责；其他负责人对职责范围内的安全生产工作负责。"
       },
       {
-        id: 'D2Q4', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>下列不属于主要负责人安全生产职责的是（　）。',
-        options: ['组织制定并实施安全生产规章制度', '组织制定并实施安全生产教育和培训计划', '制止和纠正违章指挥、强令冒险作业行为', '及时、如实报告生产安全事故'],
-        answer: 2, explain: '制止和纠正违章指挥、强令冒险作业、违反操作规程的行为，属于安全生产管理人员职责。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>主要负责人七项职责：</strong>建立健全并落实全员安全生产责任制，加强安全生产标准化建设；组织制定并实施安全生产规章制度和操作规程；组织制定并实施安全生产教育和培训计划；保证安全生产投入有效实施；组织建立并落实双重预防工作机制，督促检查安全生产工作并及时消除事故隐患；组织制定并实施应急救援预案；及时、如实报告生产安全事故。"
       },
       {
-        id: 'D2Q5', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>关于生产经营单位其他负责人的安全生产责任，下列说法正确的是（　）。',
-        options: ['安全责任全部由主要负责人承担', '其他负责人只对生产产量负责', '其他负责人对职责范围内的安全生产工作负责', '分管业务负责人无需承担安全管理责任'],
-        answer: 2, explain: '其他负责人对职责范围内的安全生产工作负责，落实“管业务必须管安全”。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>职责表述规律：</strong>主要负责人通常对应“建立健全落实、组织制定实施、保证投入、及时如实报告”等单位层面的最终责任；安全生产管理机构和管理人员更多对应“组织或参与、检查排查、制止纠正、督促落实、记录和评估”。"
       },
       {
-        id: 'D2Q6', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>安全生产管理机构以及安全生产管理人员可以组织或者参与拟订的文件不包括（　）。',
-        options: ['安全生产规章制度', '操作规程', '生产安全事故应急救援预案', '企业年度经营业绩考核指标'],
-        answer: 3, explain: '安全管理机构和人员组织或参与拟订安全制度、操作规程和应急救援预案；经营业绩考核指标不属于其法定安全文件拟订事项。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>其他负责人：</strong>分管生产、设备、技术、经营等工作的负责人，在各自职责范围内承担相应安全生产责任，不能以“安全工作由主要负责人或安全部门负责”为由免除其分管业务范围内的安全管理责任。"
       },
       {
-        id: 'D2Q7', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>安全管理人员在检查中发现从业人员违反操作规程时，依法应当（　）。',
-        options: ['立即予以制止和纠正', '等待班组长处理', '直接解除劳动合同', '在事故发生后再处理'],
-        answer: 0, explain: '安全生产管理人员有权并应当制止和纠正违章指挥、强令冒险作业、违反操作规程的行为。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>安全管理机构和人员职责：</strong>组织或者参与拟订规章制度、操作规程和应急救援预案；组织或者参与教育培训并如实记录；组织开展危险源辨识评估并督促落实重大危险源管理措施；组织或者参与应急演练；检查安全状况、排查隐患并提出改进建议；制止和纠正违章指挥、强令冒险作业、违反操作规程的行为；督促落实安全生产整改措施。"
       },
       {
-        id: 'D2Q8', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>生产经营单位发生生产安全事故后，主要负责人应当（　）。',
-        options: ['先组织恢复生产，再视情况报告', '及时、如实报告', '由现场人员决定是否报告', '仅向股东报告'],
-        answer: 1, explain: '主要负责人负有及时、如实报告生产安全事故的法定职责，不得隐瞒不报、谎报或者迟报。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点一：</strong>应急救援预案由主要负责人“组织制定并实施”；安全管理机构和人员是“组织或者参与”预案拟订、应急演练，不能把具体执行层职责替代主要负责人的法定组织实施责任。"
       },
       {
-        id: 'D2Q9', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>下列职责中，属于安全生产管理人员而非主要负责人的是（　）。',
-        options: ['保证安全生产投入有效实施', '组织开展危险源辨识和评估', '组织制定并实施应急救援预案', '建立健全全员安全生产责任制'],
-        answer: 1, explain: '组织开展危险源辨识和评估属于安全管理机构或人员职责；其余为主要负责人职责。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点二：</strong>保证安全生产投入有效实施、及时如实报告事故，属于主要负责人职责；安全管理人员可提出投入建议、协助事故处置，但不是法定的“保证投入”和“及时如实报告”责任主体。"
       },
       {
-        id: 'D2Q10', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>主要负责人组织制定并实施的培训文件是（　）。',
-        options: ['安全生产教育和培训计划', '员工招聘计划', '设备检修排班表', '产品销售方案'],
-        answer: 0, explain: '主要负责人应组织制定并实施本单位安全生产教育和培训计划。'
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>先定位人员身份，再判断其是否履行法定职责。主要负责人缺失通常从责任制、制度规程、培训、投入、双重预防、隐患消除、应急预案、事故报告七个方面作答；安全管理人员缺失通常从检查、隐患排查、制止违章、教育培训记录、应急演练和整改督促等方面作答。"
       },
       {
-        id: 'D2Q11', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">高频易错</span><br>关于应急救援预案职责，下列表述正确的是（　）。',
-        options: ['由安全管理人员个人制定并由其承担全部实施责任', '主要负责人组织制定并实施，安全管理机构和人员组织或参与拟订、演练', '应急预案不需要演练', '应急预案仅在事故发生后制定'],
-        answer: 1, explain: '主要负责人负责组织制定并实施应急救援预案；安全管理机构和人员组织或参与预案拟订及应急演练。'
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>主要负责人七项职责；安全管理机构和人员七项职责；“第一责任人”和“其他负责人职责范围内负责”两项定位。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D2Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>依据《安全生产法》，生产经营单位的主要负责人是本单位安全生产（　）。",
+        "options": [
+          "直接责任人",
+          "第一责任人",
+          "次要责任人",
+          "监督责任人"
+        ],
+        "answer": 1,
+        "explain": "主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责。"
       },
       {
-        id: 'D2Q12', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>安全生产管理人员对检查中发现的事故隐患，依法应当（　）。',
-        options: ['提出改进安全生产管理的建议并督促落实整改措施', '直接替代主要负责人保证安全投入', '对隐患整改结果不承担任何督促职责', '只记录但不得提出建议'],
-        answer: 0, explain: '安全管理人员应排查隐患、提出改进建议，并督促落实安全生产整改措施。'
+        "id": "D2Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列属于生产经营单位主要负责人法定职责的是（　）。",
+        "options": [
+          "制止操作人员违反操作规程的行为",
+          "组织开展危险源辨识和评估",
+          "保证本单位安全生产投入的有效实施",
+          "记录从业人员安全生产教育和培训情况"
+        ],
+        "answer": 2,
+        "explain": "保证安全生产投入有效实施属于主要负责人职责；其余选项更接近安全生产管理机构或管理人员职责。"
       },
       {
-        id: 'D2Q13', type: '单选', title: '<span class="lv lv-c">C了解</span> <span class="lv freq">偶考</span><br>全员安全生产责任制的考核标准和责任范围，应当明确到（　）。',
-        options: ['仅主要负责人', '仅安全管理部门', '各岗位责任人员', '仅一线操作人员'],
-        answer: 2, explain: '全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。'
+        "id": "D2Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>主要负责人组织建立并落实的双重预防工作机制，是指（　）。",
+        "options": [
+          "风险分级管控和隐患排查治理",
+          "政府监管和企业自律",
+          "日常检查和事故调查",
+          "安全教育和应急演练"
+        ],
+        "answer": 0,
+        "explain": "双重预防机制由安全风险分级管控和隐患排查治理构成。"
       },
       {
-        id: 'D2Q14', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">案例高频</span><br>某企业分管生产的副总经理以“安全由安全总监负责”为由，长期不组织排查分管生产线隐患。该说法（　）。',
-        options: ['正确，分管负责人不承担安全责任', '正确，安全责任仅由安全部门承担', '错误，其他负责人在职责范围内承担相应安全生产责任', '错误，但仅在发生事故后才承担责任'],
-        answer: 2, explain: '其他负责人对职责范围内的安全生产工作负责，分管生产业务的负责人不能以安全部门职责替代自身责任。'
+        "id": "D2Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>下列不属于主要负责人安全生产职责的是（　）。",
+        "options": [
+          "组织制定并实施安全生产规章制度",
+          "组织制定并实施安全生产教育和培训计划",
+          "制止和纠正违章指挥、强令冒险作业行为",
+          "及时、如实报告生产安全事故"
+        ],
+        "answer": 2,
+        "explain": "制止和纠正违章指挥、强令冒险作业、违反操作规程的行为，属于安全生产管理人员职责。"
       },
       {
-        id: 'D2Q15', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>安全生产管理人员应当如实记录的事项是（　）。',
-        options: ['安全生产教育和培训情况', '员工家庭住址', '企业商业谈判内容', '产品销售利润'],
-        answer: 0, explain: '安全管理机构或人员组织或参与教育培训，并应如实记录安全生产教育和培训情况。'
+        "id": "D2Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>关于生产经营单位其他负责人的安全生产责任，下列说法正确的是（　）。",
+        "options": [
+          "安全责任全部由主要负责人承担",
+          "其他负责人只对生产产量负责",
+          "其他负责人对职责范围内的安全生产工作负责",
+          "分管业务负责人无需承担安全管理责任"
+        ],
+        "answer": 2,
+        "explain": "其他负责人对职责范围内的安全生产工作负责，落实“管业务必须管安全”。"
       },
       {
-        id: 'D2Q16', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列属于主要负责人法定职责的有（　）。',
-        options: ['建立健全并落实全员安全生产责任制', '加强安全生产标准化建设', '保证安全生产投入有效实施', '及时、如实报告生产安全事故', '制止从业人员违章操作'],
-        answer: [0,1,2,3], explain: '前四项属于主要负责人职责；制止违章操作属于安全管理人员职责。'
+        "id": "D2Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>安全生产管理机构以及安全生产管理人员可以组织或者参与拟订的文件不包括（　）。",
+        "options": [
+          "安全生产规章制度",
+          "操作规程",
+          "生产安全事故应急救援预案",
+          "企业年度经营业绩考核指标"
+        ],
+        "answer": 3,
+        "explain": "安全管理机构和人员组织或参与拟订安全制度、操作规程和应急救援预案；经营业绩考核指标不属于其法定安全文件拟订事项。"
       },
       {
-        id: 'D2Q17', type: '多选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>安全生产管理机构以及安全生产管理人员的职责包括（　）。',
-        options: ['组织或者参与拟订应急救援预案', '组织或者参与应急救援演练', '制止和纠正违章指挥、强令冒险作业行为', '督促落实安全生产整改措施', '及时、如实报告生产安全事故'],
-        answer: [0,1,2,3], explain: '前四项属于安全管理机构和人员职责；及时如实报告事故是主要负责人职责。'
+        "id": "D2Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>安全管理人员在检查中发现从业人员违反操作规程时，依法应当（　）。",
+        "options": [
+          "立即予以制止和纠正",
+          "等待班组长处理",
+          "直接解除劳动合同",
+          "在事故发生后再处理"
+        ],
+        "answer": 0,
+        "explain": "安全生产管理人员有权并应当制止和纠正违章指挥、强令冒险作业、违反操作规程的行为。"
       },
       {
-        id: 'D2Q18', type: '多选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>主要负责人组织建立并落实双重预防工作机制时，相关工作包括（　）。',
-        options: ['安全风险分级管控', '隐患排查治理', '督促、检查本单位安全生产工作', '及时消除生产安全事故隐患', '替代班组完成日常设备点检'],
-        answer: [0,1,2,3], explain: '双重预防机制包括风险分级管控和隐患排查治理，并要求主要负责人督促检查、及时消除隐患；不意味着替代班组日常点检。'
+        "id": "D2Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>生产经营单位发生生产安全事故后，主要负责人应当（　）。",
+        "options": [
+          "先组织恢复生产，再视情况报告",
+          "及时、如实报告",
+          "由现场人员决定是否报告",
+          "仅向股东报告"
+        ],
+        "answer": 1,
+        "explain": "主要负责人负有及时、如实报告生产安全事故的法定职责，不得隐瞒不报、谎报或者迟报。"
       },
       {
-        id: 'D2Q19', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">案例高频</span><br>事故发生后，主要负责人不得有的行为包括（　）。',
-        options: ['隐瞒不报', '谎报或者迟报', '故意破坏事故现场', '毁灭有关证据', '及时、如实向有关部门报告'],
-        answer: [0,1,2,3], explain: '主要负责人应及时如实报告；不得隐瞒不报、谎报、迟报，不得故意破坏现场、毁灭证据。'
+        "id": "D2Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列职责中，属于安全生产管理人员而非主要负责人的是（　）。",
+        "options": [
+          "保证安全生产投入有效实施",
+          "组织开展危险源辨识和评估",
+          "组织制定并实施应急救援预案",
+          "建立健全全员安全生产责任制"
+        ],
+        "answer": 1,
+        "explain": "组织开展危险源辨识和评估属于安全管理机构或人员职责；其余为主要负责人职责。"
       },
       {
-        id: 'D2Q20', type: '多选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">案例高频</span><br>某制造企业安全管理部门开展的下列工作中，属于其法定职责的有（　）。',
-        options: ['检查车间安全生产状况', '排查事故隐患并提出改进建议', '督促落实隐患整改措施', '组织或者参与应急救援演练', '保证年度安全生产费用足额提取和有效使用'],
-        answer: [0,1,2,3], explain: '检查、排查、建议、督促整改和参与演练均属于安全管理职责；保证安全投入有效实施是主要负责人职责。'
+        "id": "D2Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>主要负责人组织制定并实施的培训文件是（　）。",
+        "options": [
+          "安全生产教育和培训计划",
+          "员工招聘计划",
+          "设备检修排班表",
+          "产品销售方案"
+        ],
+        "answer": 0,
+        "explain": "主要负责人应组织制定并实施本单位安全生产教育和培训计划。"
+      },
+      {
+        "id": "D2Q11",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>关于应急救援预案职责，下列表述正确的是（　）。",
+        "options": [
+          "由安全管理人员个人制定并由其承担全部实施责任",
+          "主要负责人组织制定并实施，安全管理机构和人员组织或参与拟订、演练",
+          "应急预案不需要演练",
+          "应急预案仅在事故发生后制定"
+        ],
+        "answer": 1,
+        "explain": "主要负责人负责组织制定并实施应急救援预案；安全管理机构和人员组织或参与预案拟订及应急演练。"
+      },
+      {
+        "id": "D2Q12",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>安全生产管理人员对检查中发现的事故隐患，依法应当（　）。",
+        "options": [
+          "提出改进安全生产管理的建议并督促落实整改措施",
+          "直接替代主要负责人保证安全投入",
+          "对隐患整改结果不承担任何督促职责",
+          "只记录但不得提出建议"
+        ],
+        "answer": 0,
+        "explain": "安全管理人员应排查隐患、提出改进建议，并督促落实安全生产整改措施。"
+      },
+      {
+        "id": "D2Q13",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>全员安全生产责任制的考核标准和责任范围，应当明确到（　）。",
+        "options": [
+          "仅主要负责人",
+          "仅安全管理部门",
+          "各岗位责任人员",
+          "仅一线操作人员"
+        ],
+        "answer": 2,
+        "explain": "全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "id": "D2Q14",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业分管生产的副总经理以“安全由安全总监负责”为由，长期不组织排查分管生产线隐患。该说法（　）。",
+        "options": [
+          "正确，分管负责人不承担安全责任",
+          "正确，安全责任仅由安全部门承担",
+          "错误，其他负责人在职责范围内承担相应安全生产责任",
+          "错误，但仅在发生事故后才承担责任"
+        ],
+        "answer": 2,
+        "explain": "其他负责人对职责范围内的安全生产工作负责，分管生产业务的负责人不能以安全部门职责替代自身责任。"
+      },
+      {
+        "id": "D2Q15",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>安全生产管理人员应当如实记录的事项是（　）。",
+        "options": [
+          "安全生产教育和培训情况",
+          "员工家庭住址",
+          "企业商业谈判内容",
+          "产品销售利润"
+        ],
+        "answer": 0,
+        "explain": "安全管理机构或人员组织或参与教育培训，并应如实记录安全生产教育和培训情况。"
+      },
+      {
+        "id": "D2Q16",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列属于主要负责人法定职责的有（　）。",
+        "options": [
+          "建立健全并落实全员安全生产责任制",
+          "加强安全生产标准化建设",
+          "保证安全生产投入有效实施",
+          "及时、如实报告生产安全事故",
+          "制止从业人员违章操作"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "前四项属于主要负责人职责；制止违章操作属于安全管理人员职责。"
+      },
+      {
+        "id": "D2Q17",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>安全生产管理机构以及安全生产管理人员的职责包括（　）。",
+        "options": [
+          "组织或者参与拟订应急救援预案",
+          "组织或者参与应急救援演练",
+          "制止和纠正违章指挥、强令冒险作业行为",
+          "督促落实安全生产整改措施",
+          "及时、如实报告生产安全事故"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "前四项属于安全管理机构和人员职责；及时如实报告事故是主要负责人职责。"
+      },
+      {
+        "id": "D2Q18",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>主要负责人组织建立并落实双重预防工作机制时，相关工作包括（　）。",
+        "options": [
+          "安全风险分级管控",
+          "隐患排查治理",
+          "督促、检查本单位安全生产工作",
+          "及时消除生产安全事故隐患",
+          "替代班组完成日常设备点检"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "双重预防机制包括风险分级管控和隐患排查治理，并要求主要负责人督促检查、及时消除隐患；不意味着替代班组日常点检。"
+      },
+      {
+        "id": "D2Q19",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">案例高频</span><br>事故发生后，主要负责人不得有的行为包括（　）。",
+        "options": [
+          "隐瞒不报",
+          "谎报或者迟报",
+          "故意破坏事故现场",
+          "毁灭有关证据",
+          "及时、如实向有关部门报告"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "主要负责人应及时如实报告；不得隐瞒不报、谎报、迟报，不得故意破坏现场、毁灭证据。"
+      },
+      {
+        "id": "D2Q20",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某制造企业安全管理部门开展的下列工作中，属于其法定职责的有（　）。",
+        "options": [
+          "检查车间安全生产状况",
+          "排查事故隐患并提出改进建议",
+          "督促落实隐患整改措施",
+          "组织或者参与应急救援演练",
+          "保证年度安全生产费用足额提取和有效使用"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "检查、排查、建议、督促整改和参与演练均属于安全管理职责；保证安全投入有效实施是主要负责人职责。"
       }
     ]
-  };
+  },
+  "3": {
+    "no": 3,
+    "dateLabel": "2026年12月25日",
+    "recall": "不看资料，复述全员安全生产责任制应当明确的三项内容、责任覆盖范围，以及责任制落实不到位的案例答题角度。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>核心定位：</strong>全员安全生产责任制是生产经营单位安全生产责任制的核心制度，强调安全生产责任覆盖全体从业人员，做到“人人有责、各负其责”。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>三项明确内容：</strong>全员安全生产责任制应当明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>责任覆盖范围：</strong>包括主要负责人、其他负责人、各职能部门、车间（工段、区队）、班组以及其他岗位从业人员，不能只覆盖安全管理部门或一线操作岗位。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>监督考核机制：</strong>生产经营单位应当建立相应机制，加强对全员安全生产责任制落实情况的监督考核；考核结果应与薪酬、奖惩、评优评先和岗位任用等管理措施挂钩。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>易混点：</strong>签订安全生产责任书只是责任制落地的形式之一，不能替代责任范围细化、日常检查、教育培训、考核奖惩和问题整改；“责任状已签”不等于责任制已有效落实。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>判断责任制问题时，可从“是否建立全员责任制、是否覆盖所有岗位、责任人员和范围是否清晰、考核标准是否明确、是否开展监督考核、考核结果是否挂钩、是否培训公示并持续修订”七个角度作答。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">今日必背</span></div>责任人员、责任范围、考核标准；全员覆盖；监督考核和考核结果运用。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D3Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>全员安全生产责任制应当明确的内容不包括（　）。",
+        "options": [
+          "各岗位责任人员",
+          "责任范围",
+          "考核标准",
+          "员工家庭财产状况"
+        ],
+        "answer": 3,
+        "explain": "全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。"
+      },
+      {
+        "id": "D3Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>下列关于全员安全生产责任制的说法，正确的是（　）。",
+        "options": [
+          "只约束一线操作人员",
+          "只由安全管理部门负责落实",
+          "覆盖本单位全体从业人员",
+          "主要负责人可以不纳入责任制"
+        ],
+        "answer": 2,
+        "explain": "全员安全生产责任制覆盖全体从业人员，主要负责人也应承担相应法定责任。"
+      },
+      {
+        "id": "D3Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>生产经营单位加强全员安全生产责任制落实情况管理的法定措施是（　）。",
+        "options": [
+          "建立相应机制并开展监督考核",
+          "仅在事故后追究责任",
+          "以口头安排代替制度文件",
+          "将安全责任全部委托给保险公司"
+        ],
+        "answer": 0,
+        "explain": "生产经营单位应建立相应机制，加强对全员安全生产责任制落实情况的监督考核。"
+      },
+      {
+        "id": "D3Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>某企业与各部门签订了安全生产责任书，但未制定岗位责任范围和考核标准，也未开展考核。该做法主要问题是（　）。",
+        "options": [
+          "责任书签订过多，无需其他管理",
+          "责任制缺乏可执行、可考核的具体内容",
+          "已经完全履行全员责任制要求",
+          "安全责任应由员工自行承担"
+        ],
+        "answer": 1,
+        "explain": "签订责任书不能替代责任范围、考核标准、监督检查和考核奖惩等实质管理。"
+      },
+      {
+        "id": "D3Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>全员安全生产责任制中的“全员”不包括（　）。",
+        "options": [
+          "主要负责人",
+          "分管业务负责人",
+          "职能部门管理人员",
+          "与本单位安全生产无关的外部行人"
+        ],
+        "answer": 3,
+        "explain": "“全员”指本单位各岗位从业人员；外部行人不属于企业内部岗位责任体系中的从业人员。"
+      },
+      {
+        "id": "D3Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列考核结果运用方式中，更能体现责任制闭环管理的是（　）。",
+        "options": [
+          "考核结果封存，不与任何管理措施关联",
+          "仅在发生事故后作为罚款依据",
+          "与薪酬、奖惩、评优和岗位管理挂钩",
+          "由被考核人自行决定是否认可"
+        ],
+        "answer": 2,
+        "explain": "责任制考核应与薪酬、奖惩、评优评先和岗位任用等挂钩，形成激励约束。"
+      },
+      {
+        "id": "D3Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>车间主任、班组长在全员安全生产责任制中的责任应当（　）。",
+        "options": [
+          "由安全管理部门代为承担",
+          "在各自岗位责任范围内明确",
+          "仅负责生产产量，不承担安全责任",
+          "发生事故后再临时确定"
+        ],
+        "answer": 1,
+        "explain": "各岗位均应明确责任人员和责任范围，车间、班组管理岗位同样承担相应安全管理职责。"
+      },
+      {
+        "id": "D3Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>全员安全生产责任制考核标准最适宜具备的特点是（　）。",
+        "options": [
+          "抽象、无法衡量",
+          "量化或可核查，便于执行和评价",
+          "完全由员工事后补充",
+          "只适用于年度事故处理"
+        ],
+        "answer": 1,
+        "explain": "考核标准应具体、可核查，能够支持日常监督、定期考核和问题整改。"
+      },
+      {
+        "id": "D3Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>关于安全生产责任制与安全生产规章制度的关系，下列说法正确的是（　）。",
+        "options": [
+          "二者完全无关",
+          "责任制解决岗位责任分工，规章制度解决管理流程和行为要求，二者相互衔接",
+          "只要有责任制，就不需要操作规程",
+          "只要有操作规程，就不需要责任制"
+        ],
+        "answer": 1,
+        "explain": "责任制明确谁负责、负什么责、如何考核；规章制度和操作规程明确具体管理流程与操作要求。"
+      },
+      {
+        "id": "D3Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>企业机构调整、岗位合并或新工艺投入后，对全员安全生产责任制通常应当（　）。",
+        "options": [
+          "保持原有文本不变",
+          "及时评估并修订相关岗位责任和考核标准",
+          "删除全部安全责任条款",
+          "仅在发生事故后修订"
+        ],
+        "answer": 1,
+        "explain": "岗位、工艺、设备和组织机构变化后，应及时更新责任范围和考核标准，避免责任真空。"
+      },
+      {
+        "id": "D3Q11",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>全员安全生产责任制应当明确的内容有（　）。",
+        "options": [
+          "责任人员",
+          "责任范围",
+          "考核标准",
+          "员工个人投资计划"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "法定三项重点为责任人员、责任范围和考核标准。"
+      },
+      {
+        "id": "D3Q12",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列岗位或人员中，应纳入全员安全生产责任制范围的有（　）。",
+        "options": [
+          "主要负责人",
+          "分管生产负责人",
+          "安全管理人员",
+          "班组长和一线员工"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "全员责任制覆盖负责人、管理人员、车间班组和一线从业人员。"
+      },
+      {
+        "id": "D3Q13",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业责任制仅规定“安全由安全部负责”，未明确生产、设备、技术等部门职责。整改措施可包括（　）。",
+        "options": [
+          "按岗位梳理责任范围",
+          "明确考核标准和考核周期",
+          "将考核结果与奖惩挂钩",
+          "把生产业务部门排除在安全责任体系外"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "应落实“管业务必须管安全”，明确各业务部门责任并建立考核闭环。"
+      },
+      {
+        "id": "D3Q14",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>下列属于责任制落实过程管理材料的有（　）。",
+        "options": [
+          "岗位安全责任清单",
+          "责任制考核记录",
+          "考核结果运用和奖惩记录",
+          "责任制培训、公示或告知记录"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "责任清单、考核记录、奖惩记录和培训告知记录均可证明责任制运行情况。"
+      },
+      {
+        "id": "D3Q15",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>下列情形能够说明全员安全生产责任制可能流于形式的有（　）。",
+        "options": [
+          "只签订责任状但未细化岗位责任",
+          "长期未开展责任制考核",
+          "考核结果不与任何管理措施关联",
+          "岗位调整后未更新责任清单"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述情形均反映责任划分、考核、结果运用和动态更新不足。"
+      }
+    ]
+  },
+  "4": {
+    "no": 4,
+    "dateLabel": "2026年12月26日",
+    "recall": "不看资料，复述安全生产必需资金投入的保证主体、安全费用使用范围，以及工伤保险与安全生产责任保险的区别。",
+    "card": [
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>资金投入保证主体：</strong>生产经营单位应当具备安全生产条件所必需的资金投入，由生产经营单位的决策机构、主要负责人或者个人经营的投资人予以保证。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">高频</span></div><strong>投入不足责任：</strong>相关决策机构、主要负责人或者个人经营的投资人对因安全生产所必需资金投入不足导致的后果承担责任。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">常考</span></div><strong>安全生产费用：</strong>生产经营单位应当按规定提取和使用安全生产费用，实行专款专用；具体提取、使用和监督管理办法依据国家有关部门规定执行。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-a\">A理解记忆</span><span class=\"lv freq\">高频</span></div><strong>常见使用范围：</strong>安全防护设施、隐患整改、应急救援器材和演练、安全评价评估、安全教育培训、劳动防护用品、安全生产责任保险、安全标准化和安全技术措施等与安全生产直接相关的支出。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频易错</span></div><strong>工伤保险：</strong>属于法定社会保险，生产经营单位应当依法为从业人员缴纳工伤保险费。"
+      },
+      {
+        "type": "point",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-b\">B理解辨识</span><span class=\"lv freq\">高频</span></div><strong>安全生产责任保险：</strong>属于商业保险机制；属于国家规定的高危行业、领域的生产经营单位，应当投保安全生产责任保险。保障内容通常包括事故伤亡赔偿、第三者损失以及事故预防服务等，不能简单等同于工伤保险。"
+      },
+      {
+        "type": "warn",
+        "html": "<div class=\"badge-line\"><span class=\"lv lv-s\">S必背</span><span class=\"lv freq\">案例高频</span></div><strong>案例答题模板：</strong>看到安全设施缺失、劳动防护用品不达标、隐患无钱整改、培训无法开展等情形，应从“资金投入保证主体是否履职、安全费用是否足额提取、是否专款专用、是否挤占挪用、工伤保险是否依法缴纳、高危行业是否投保安责险”等方面分析。"
+      }
+    ],
+    "questions": [
+      {
+        "id": "D4Q1",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>生产经营单位安全生产所必需的资金投入，可由（　）予以保证。",
+        "options": [
+          "决策机构、主要负责人或者个人经营的投资人",
+          "仅由一线员工集资",
+          "仅由保险公司垫付",
+          "由相邻企业无偿承担"
+        ],
+        "answer": 0,
+        "explain": "法定保证主体为决策机构、主要负责人或者个人经营的投资人。"
+      },
+      {
+        "id": "D4Q2",
+        "type": "单选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>因安全生产必需资金投入不足导致事故后果的，由（　）承担相应责任。",
+        "options": [
+          "决策机构、主要负责人或者个人经营的投资人",
+          "受害从业人员自行",
+          "设备供应商无条件承担",
+          "社区居民共同承担"
+        ],
+        "answer": 0,
+        "explain": "资金投入保证主体对投入不足导致的后果承担责任。"
+      },
+      {
+        "id": "D4Q3",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>安全生产费用的使用原则是（　）。",
+        "options": [
+          "可随时用于发放经营奖金",
+          "专款专用并按规定范围使用",
+          "仅用于购买办公用品",
+          "当年未用完必须全部上缴财政且不得结转"
+        ],
+        "answer": 1,
+        "explain": "安全生产费用应按规定提取、使用和管理，做到专款专用，不得挤占、挪用。"
+      },
+      {
+        "id": "D4Q4",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列支出中，通常可纳入安全生产费用使用范围的是（　）。",
+        "options": [
+          "隐患整改和安全防护设施维护",
+          "企业产品广告代言费",
+          "管理层非公务旅游费用",
+          "与安全无关的厂房装修升级"
+        ],
+        "answer": 0,
+        "explain": "隐患整改、安全防护设施、培训、应急器材和劳动防护用品等属于安全费用常见使用范围。"
+      },
+      {
+        "id": "D4Q5",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>关于工伤保险，下列说法正确的是（　）。",
+        "options": [
+          "属于商业自愿保险",
+          "生产经营单位应依法为从业人员缴纳",
+          "员工自愿放弃后企业即可永久免除缴费义务",
+          "只在高危行业需要缴纳"
+        ],
+        "answer": 1,
+        "explain": "工伤保险是法定社会保险，企业应依法参保缴费，不能以员工放弃为由免除。"
+      },
+      {
+        "id": "D4Q6",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频</span><br>属于国家规定高危行业、领域的生产经营单位，对安全生产责任保险的义务是（　）。",
+        "options": [
+          "应当按规定投保",
+          "可投保也可不投保且无任何约束",
+          "只需为管理层投保",
+          "以工伤保险替代后仍必须再购买同一商业产品"
+        ],
+        "answer": 0,
+        "explain": "高危行业、领域生产经营单位应当依法投保安全生产责任保险。"
+      },
+      {
+        "id": "D4Q7",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">高频易错</span><br>某企业将安全生产费用用于发放销售提成，导致隐患整改资金不足。该行为属于（　）。",
+        "options": [
+          "正常经营自主权，不影响安全投入",
+          "挤占、挪用安全生产费用",
+          "安全生产费用结余分配",
+          "提高安全投入使用效率"
+        ],
+        "answer": 1,
+        "explain": "安全生产费用应专款专用，用于销售提成属于挤占挪用。"
+      },
+      {
+        "id": "D4Q8",
+        "type": "单选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>企业为从业人员配备符合标准的劳动防护用品，相关费用通常（　）。",
+        "options": [
+          "由从业人员自行承担",
+          "纳入安全生产投入或安全生产费用保障",
+          "从员工工资中扣除",
+          "由班组集体分摊"
+        ],
+        "answer": 1,
+        "explain": "劳动防护用品属于安全生产保障投入，不得将相关费用违法转嫁给从业人员。"
+      },
+      {
+        "id": "D4Q9",
+        "type": "单选",
+        "title": "<span class=\"lv lv-c\">C了解</span> <span class=\"lv freq\">偶考</span><br>安全生产责任保险与工伤保险的主要区别是（　）。",
+        "options": [
+          "二者性质、保障机制和服务内容不同",
+          "二者完全相同",
+          "工伤保险只赔偿企业财产损失",
+          "安责险是法定社会保险"
+        ],
+        "answer": 0,
+        "explain": "工伤保险是社会保险；安责险是商业保险机制，并可结合事故预防服务，二者不能混同。"
+      },
+      {
+        "id": "D4Q10",
+        "type": "单选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>某企业安全管理人员多次申请更换失效报警器，主要负责人以经营困难为由长期不安排资金。发生事故后，责任分析应首先关注（　）。",
+        "options": [
+          "报警器供应商的广告宣传",
+          "安全必需资金投入是否得到保证",
+          "员工是否会使用手机报警",
+          "事故当天天气情况"
+        ],
+        "answer": 1,
+        "explain": "主要负责人或相应决策主体应保证安全投入；长期不提供整改资金属于投入保障缺失。"
+      },
+      {
+        "id": "D4Q11",
+        "type": "多选",
+        "title": "<span class=\"lv lv-s\">S必背</span> <span class=\"lv freq\">高频</span><br>安全生产必需资金投入的保证主体包括（　）。",
+        "options": [
+          "决策机构",
+          "主要负责人",
+          "个人经营的投资人",
+          "无关第三方"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "法定主体为决策机构、主要负责人和个人经营的投资人。"
+      },
+      {
+        "id": "D4Q12",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">高频</span><br>下列可作为安全生产费用使用方向的有（　）。",
+        "options": [
+          "安全防护设施建设和维护",
+          "安全教育培训",
+          "应急救援器材配备和应急演练",
+          "隐患排查治理和整改"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述事项均属于常见安全生产投入和费用使用范围。"
+      },
+      {
+        "id": "D4Q13",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">常考</span><br>关于工伤保险和安全生产责任保险，下列表述正确的有（　）。",
+        "options": [
+          "工伤保险依法强制参保",
+          "高危行业领域应按规定投保安责险",
+          "安责险可提供事故预防等相关服务",
+          "投保任一保险后均无需进行隐患整改"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "保险不能替代风险管控和隐患治理；参保后仍应履行安全生产主体责任。"
+      },
+      {
+        "id": "D4Q14",
+        "type": "多选",
+        "title": "<span class=\"lv lv-b\">B理解辨识</span> <span class=\"lv freq\">案例高频</span><br>下列情形反映安全投入不到位的有（　）。",
+        "options": [
+          "重大隐患长期无整改资金",
+          "劳动防护用品不符合标准且未更换",
+          "安全培训和应急演练无经费保障",
+          "安全设施设备失效后长期带病运行"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explain": "上述情形均可从资金保证、费用提取使用和安全条件保障角度分析。"
+      },
+      {
+        "id": "D4Q15",
+        "type": "多选",
+        "title": "<span class=\"lv lv-a\">A理解记忆</span> <span class=\"lv freq\">常考</span><br>证明企业安全生产费用规范管理的材料可包括（　）。",
+        "options": [
+          "费用提取和使用台账",
+          "安全设施、培训和劳保采购凭证",
+          "隐患整改资金审批记录",
+          "费用挪用和虚假列支说明"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explain": "台账、采购凭证和审批记录可证明专款专用；挪用和虚假列支属于违规证据。"
+      }
+    ]
+  }
+};
+
+  var activeDayNo = 2;
+  var learningDay = learningDays[activeDayNo];
 
   var defaultState = {
     checkins: {},
@@ -462,7 +1325,10 @@
     wrong: [],
     notes: {},
     wrongFilter: 'all',
-    notifyEnabled: false
+    notifyEnabled: false,
+    selectedDay: 2,
+    calendarYear: 2026,
+    calendarMonth: 11
   };
 
   function plainQuestionText(html) {
@@ -497,6 +1363,13 @@
   }
 
   var state = loadState();
+  if (!learningDays[state.selectedDay]) state.selectedDay = 2;
+  var activeDayNo = state.selectedDay;
+  learningDay = learningDays[activeDayNo];
+  if (!state.calendarYear || state.calendarMonth === undefined) {
+    state.calendarYear = new Date().getFullYear();
+    state.calendarMonth = new Date().getMonth();
+  }
   var selected = {};
   function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   function $(id) { return document.getElementById(id); }
@@ -517,16 +1390,51 @@
     return streak;
   }
   function dateKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function dayDate(dayNo) {
+    var d = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate());
+    d.setDate(d.getDate() + dayNo - 1);
+    return d;
+  }
+  function dayDateKey(dayNo) { return dateKey(dayDate(dayNo)); }
+  function checkinForDay(dayNo) {
+    var key = dayDateKey(dayNo);
+    if (state.checkins[key] && state.checkins[key].day === dayNo) return state.checkins[key];
+    return Object.keys(state.checkins).map(function(k){ return state.checkins[k]; })
+      .find(function(c){ return c && c.day === dayNo; });
+  }
+  function availableDayNos() { return Object.keys(learningDays).map(Number).sort(function(a,b){ return a-b; }); }
 
   function renderHero() {
-    var dayNo = learningDay.no;
-    var item = curriculum[dayNo - 1];
-    $('heroDate').textContent = learningDay.dateLabel + ' · D' + dayNo + ' · ' + item.subject;
+    var dayNo = activeDayNo;
+    var item = curriculum[dayNo - 1] || { day: dayNo, title: learningDay.title || '学习内容', subject: '法律法规' };
+    var scheduledKey = dayDateKey(dayNo);
+    var today = todayKey();
+    var done = !!checkinForDay(dayNo);
+    var statusText = '今日可学';
+    var statusClass = 'orange';
+    if (done) {
+      statusText = '已完成';
+      statusClass = 'green';
+    } else if (scheduledKey > today) {
+      statusText = '未到计划日，可提前学';
+      statusClass = 'gray';
+    } else if (scheduledKey < today) {
+      statusText = '可补学';
+      statusClass = 'orange';
+    }
+    $('heroDate').textContent = (learningDay.dateLabel || scheduledKey) + ' · D' + dayNo + ' · ' + item.subject;
     $('heroTitle').textContent = '注安每日学习';
     $('daySubject').textContent = item.subject;
     $('dayTitle').textContent = 'D' + item.day + '｜' + item.title;
-    $('dayStatus').textContent = state.checkins[todayKey()] ? '今日已完成' : '今日可学';
-    $('dayStatus').className = state.checkins[todayKey()] ? 'tag green' : 'tag orange';
+    $('dayStatus').textContent = statusText;
+    $('dayStatus').className = 'tag ' + statusClass;
+    $('switchIndicator').textContent = 'D' + dayNo;
+    $('switchDate').textContent = learningDay.dateLabel || scheduledKey;
+    var days = availableDayNos();
+    var minDay = days[0], maxDay = days[days.length - 1];
+    $('prevDay').disabled = !learningDays[dayNo - 1] || dayNo <= minDay;
+    $('nextDay').disabled = !learningDays[dayNo + 1] || dayNo >= maxDay;
+    $('finishDay').textContent = done ? '重新保存D' + dayNo + '完成记录' : '完成D' + dayNo + '学习';
     $('statStreak').textContent = calcStreak();
     $('statDone').textContent = Object.keys(state.checkins).length;
     var ans = Object.keys(state.answers);
@@ -638,19 +1546,82 @@
     });
   }
 
-  function renderPlan() {
-    var todayCheckin = state.checkins[todayKey()];
-    $('planList').innerHTML = curriculum.map(function (item) {
-      var done = todayCheckin && todayCheckin.day === item.day;
-      var cls = item.day === learningDay.no ? 'current' : '';
+  function renderCalendar() {
+    var year = state.calendarYear;
+    var month = state.calendarMonth;
+    $('calTitle').textContent = year + '年' + (month + 1) + '月';
+    var firstWeekday = new Date(year, month, 1).getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var today = todayKey();
+    var html = '';
+
+    for (var i = 0; i < firstWeekday; i++) {
+      html += '<div class="cal-cell blank"></div>';
+    }
+    for (var dateNum = 1; dateNum <= daysInMonth; dateNum++) {
+      var date = new Date(year, month, dateNum);
+      var key = dateKey(date);
+      var diff = dayDiff(date, START_DATE);
+      var dayNo = diff + 1;
+      var hasContent = dayNo >= 1 && !!learningDays[dayNo] && key === dayDateKey(dayNo);
+      var done = hasContent && !!checkinForDay(dayNo);
+      var cls = 'cal-cell';
+      var dn = '';
+      if (hasContent) {
+        cls += ' content';
+        dn = '<span class="cal-dn">D' + dayNo + '</span>';
+      } else {
+        cls += ' disabled';
+      }
       if (done) cls += ' done';
-      var available = item.available || item.day <= learningDay.no;
-      var status = available ? '<span class="tag green">已内置</span>' : '<span class="tag gray">按计划更新</span>';
-      return '<div class="plan-item ' + cls + '">' +
+      if (dayNo === activeDayNo && hasContent) cls += ' selected';
+      if (key === today) cls += ' today';
+      html += '<div class="' + cls + '"' + (hasContent ? ' data-jump-day="' + dayNo + '" role="button" tabindex="0"' : '') + '>' +
+        '<span class="cal-date">' + dateNum + '</span>' + dn + '</div>';
+    }
+    $('calendarGrid').innerHTML = html;
+    $('calendarGrid').querySelectorAll('[data-jump-day]').forEach(function (cell) {
+      cell.addEventListener('click', function () { jumpToDay(Number(cell.dataset.jumpDay)); });
+    });
+  }
+
+  function renderPlan() {
+    $('planList').innerHTML = curriculum.map(function (item) {
+      var done = !!checkinForDay(item.day);
+      var hasContent = !!learningDays[item.day];
+      var cls = 'plan-item';
+      if (item.day === activeDayNo) cls += ' current';
+      if (done) cls += ' done';
+      if (hasContent) cls += ' clickable';
+      var status = hasContent
+        ? '<span class="tag green">已内置，点击学习</span>'
+        : '<span class="tag gray">按计划更新</span>';
+      return '<div class="' + cls + '"' + (hasContent ? ' data-jump-day="' + item.day + '" role="button" tabindex="0"' : '') + '>' +
         '<div class="day-no">D' + item.day + '</div>' +
         '<div class="plan-main"><b>' + item.title + '</b><small>' + item.subject + '</small><div style="margin-top:6px">' + status + '</div></div>' +
       '</div>';
     }).join('');
+    $('planList').querySelectorAll('[data-jump-day]').forEach(function (row) {
+      row.addEventListener('click', function () { jumpToDay(Number(row.dataset.jumpDay)); });
+    });
+  }
+
+  function jumpToDay(dayNo) {
+    if (!learningDays[dayNo]) {
+      toast('该日内容尚未内置');
+      return;
+    }
+    activeDayNo = dayNo;
+    learningDay = learningDays[dayNo];
+    state.selectedDay = dayNo;
+    var d = dayDate(dayNo);
+    state.calendarYear = d.getFullYear();
+    state.calendarMonth = d.getMonth();
+    selected = {};
+    saveState();
+    renderAll();
+    switchView('today');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function renderWrong() {
@@ -712,14 +1683,26 @@
   });
   $('resetQuiz').addEventListener('click', function () {
     learningDay.questions.forEach(function (q) { delete state.answers[q.id]; });
-    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D' + learningDay.no + '答题');
+    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D' + activeDayNo + '答题');
   });
   $('finishDay').addEventListener('click', function () {
-    state.checkins[todayKey()] = { day: learningDay.no, time: new Date().toISOString() };
-    saveState(); renderHero(); renderPlan(); toast('D' + learningDay.no + '学习记录已保存');
+    state.checkins[dayDateKey(activeDayNo)] = { day: activeDayNo, time: new Date().toISOString() };
+    saveState(); renderHero(); renderPlan(); renderCalendar(); toast('D' + activeDayNo + '学习记录已保存');
   });
   $('dailyNote').addEventListener('input', function () {
-    state.notes['D' + learningDay.no] = $('dailyNote').value; saveState();
+    state.notes['D' + activeDayNo] = $('dailyNote').value; saveState();
+  });
+  $('prevDay').addEventListener('click', function () { jumpToDay(activeDayNo - 1); });
+  $('nextDay').addEventListener('click', function () { jumpToDay(activeDayNo + 1); });
+  $('calPrev').addEventListener('click', function () {
+    var m = state.calendarMonth - 1;
+    if (m < 0) { state.calendarMonth = 11; state.calendarYear--; } else { state.calendarMonth = m; }
+    saveState(); renderCalendar();
+  });
+  $('calNext').addEventListener('click', function () {
+    var m = state.calendarMonth + 1;
+    if (m > 11) { state.calendarMonth = 0; state.calendarYear++; } else { state.calendarMonth = m; }
+    saveState(); renderCalendar();
   });
   $('addManualWrong').addEventListener('click', function () {
     var q = $('manualQ').value.trim(), a = $('manualA').value.trim(), type = $('manualType').value;
@@ -818,7 +1801,7 @@
     }
   }
 
-  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderWrong(); }
+  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderCalendar(); renderWrong(); }
   renderAll();
   initSyncPanel();
 })();
