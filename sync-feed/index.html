@@ -106,7 +106,7 @@
     .empty .icon { font-size: 34px; margin-bottom: 8px; }
     .empty p { margin: 6px 0; font-size: 13px; line-height: 1.7; }
     .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-    .tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
     .tab { border: 0; background: transparent; padding: 10px 4px 9px; color: #8A94A6; font-size: 11px; cursor: pointer; }
     .tab .ticon { display: block; font-size: 20px; line-height: 1.2; margin-bottom: 3px; }
     .tab.active { color: var(--blue); font-weight: 800; }
@@ -153,6 +153,18 @@
     .cal-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
     .plan-item.clickable { cursor: pointer; }
     .plan-item.clickable:active { background: #F8FBFF; }
+    .exam-grid { display: grid; gap: 10px; }
+    .exam-subject { border: 1px solid var(--line); border-radius: 15px; padding: 13px; background: #F8FBFF; }
+    .exam-subject-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .exam-subject h3 { margin: 0 0 5px; color: var(--blue-dark); font-size: 15px; }
+    .exam-subject p { margin: 4px 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .exam-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+    .exam-start { width: 100%; margin-top: 4px; }
+    .exam-timer { position: sticky; top: 8px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: var(--blue-dark); color: #fff; margin-bottom: 12px; box-shadow: 0 8px 18px rgba(0,50,100,.2); }
+    .exam-timer b { font-size: 15px; }
+    .exam-result-score { text-align: center; padding: 16px 10px; border-radius: 15px; background: var(--blue-light); margin: 10px 0 14px; }
+    .exam-result-score b { display: block; font-size: 30px; color: var(--blue-dark); line-height: 1.2; }
+    .exam-result-score span { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
@@ -224,7 +236,7 @@
         </div>
         <div class="phase">
           <b>第四阶段：实务案例＋三科融合</b>
-          <p>2027.6.1—7.31，按“其他安全”通用案例训练辨识、整改、应急、调查和防范措施。</p>
+          <p>2027.6.1—7.31，按“建筑施工安全”案例训练危大工程、基坑、脚手架、起重机械、临时用电、高处作业和应急处置。</p>
         </div>
         <div class="phase">
           <b>第五阶段：真题与案例专项</b>
@@ -258,6 +270,16 @@
         <h2>前14天顺序</h2>
         <div id="planList"></div>
       </div>
+    </section>
+
+    <!-- ===== 随机模考 ===== -->
+    <section class="view" id="view-exam">
+      <div class="card">
+        <h2>随机组卷</h2>
+        <div class="note">按科目、题型比例和章节覆盖进行分层随机抽题。当前题库为题卡练习与原创仿真训练；授权导入的历年题会标注年份、来源和真题属性。题量未达到整卷标准时生成智能练习卷，不冒充完整真题卷。</div>
+        <div id="examSubjectGrid" class="exam-grid"></div>
+      </div>
+      <div id="examRunner"></div>
     </section>
 
     <!-- ===== 错题本 ===== -->
@@ -341,6 +363,7 @@
     <div class="tabs">
       <button class="tab active" data-view="today"><span class="ticon">📘</span>今日</button>
       <button class="tab" data-view="plan"><span class="ticon">🗓️</span>计划</button>
+      <button class="tab" data-view="exam"><span class="ticon">📝</span>模考</button>
       <button class="tab" data-view="wrong"><span class="ticon">❌</span>错题</button>
       <button class="tab" data-view="me"><span class="ticon">👤</span>我的</button>
     </div>
@@ -1300,6 +1323,42 @@
   var activeDayNo = 2;
   var learningDay = learningDays[activeDayNo];
 
+  var EXAM_BLUEPRINTS = {
+    law: { name: '安全生产法律法规', short: '法规', single: 70, multi: 15, durationMin: 150, pass: 60, structure: '70道单选＋15道多选，满分100分' },
+    manage: { name: '安全生产管理', short: '管理', single: 70, multi: 15, durationMin: 150, pass: 60, structure: '70道单选＋15道多选，满分100分' },
+    tech: { name: '安全生产技术基础', short: '技术基础', single: 70, multi: 15, durationMin: 150, pass: 60, structure: '70道单选＋15道多选，满分100分' },
+    build: { name: '建筑施工安全实务', short: '建筑实务', single: 20, multi: 5, durationMin: 150, pass: 60, structure: '客观题约30分＋主观案例约70分；当前自动组卷覆盖客观题', subjective: true }
+  };
+
+  var examSeedQuestions = [
+    { id: 'GL-M-01', subject: 'manage', chapter: '双重预防机制', type: '单选', level: 'A理解记忆', freq: '高频', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>安全风险分级管控和隐患排查治理共同构成（　）。', options: ['双重预防工作机制', '事故调查处理机制', '工伤保险机制', '应急救援联动机制'], answer: 0, explain: '双重预防机制由安全风险分级管控和隐患排查治理构成。', sourceType: 'simulation' },
+    { id: 'GL-M-02', subject: 'manage', chapter: '安全生产责任制', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>全员安全生产责任制考核标准应当明确到（　）。', options: ['各岗位责任人员、责任范围和考核标准', '仅安全管理部门', '仅主要负责人', '仅一线班组'], answer: 0, explain: '全员安全生产责任制应明确各岗位责任人员、责任范围和考核标准。', sourceType: 'simulation' },
+    { id: 'GL-M-03', subject: 'manage', chapter: '安全教育培训', type: '单选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>关于安全教育培训记录，正确的做法是（　）。', options: ['如实记录培训时间、内容、考核和人员信息', '培训后无需记录', '只记录考试不及格人员', '记录可由员工事后补签且无需考核'], answer: 0, explain: '教育培训应按规定组织实施并如实记录，保证培训可追溯。', sourceType: 'simulation' },
+    { id: 'GL-M-04', subject: 'manage', chapter: '重大危险源', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>生产经营单位对重大危险源不应仅做登记，还应（　）。', options: ['定期检测、评估、监控并制定应急预案', '永久封闭且禁止人员接近', '在事故后再评估', '将监控责任全部转移给承运单位'], answer: 0, explain: '重大危险源管理包括登记建档、定期检测评估监控、应急预案、告知应急措施等。', sourceType: 'simulation' },
+    { id: 'GL-M-05', subject: 'manage', chapter: '隐患排查治理', type: '单选', level: 'A理解记忆', freq: '常考', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>隐患排查治理闭环管理的正确顺序是（　）。', options: ['排查登记、评估分级、整改落实、验收销号', '整改后再排查登记', '验收销号后再制定措施', '只登记不整改'], answer: 0, explain: '隐患管理应形成排查、登记、评估、治理、验收和销号闭环。', sourceType: 'simulation' },
+    { id: 'GL-M-06', subject: 'manage', chapter: '应急管理', type: '单选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>应急演练结束后，管理重点是（　）。', options: ['评估问题、完善预案并落实整改', '销毁演练记录', '不再修订预案', '以演练照片替代评估'], answer: 0, explain: '演练后应开展评估，针对预案、资源、响应流程和人员能力问题持续改进。', sourceType: 'simulation' },
+    { id: 'GL-M-07', subject: 'manage', chapter: '建设项目“三同时”', type: '多选', level: 'A理解记忆', freq: '常考', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>建设项目安全设施“三同时”是指安全设施与主体工程（　）。', options: ['同时设计', '同时施工', '同时投入生产和使用', '同时销售回款'], answer: [0,1,2], explain: '安全设施应与主体工程同时设计、同时施工、同时投入生产和使用。', sourceType: 'simulation' },
+    { id: 'GL-M-08', subject: 'manage', chapter: '事故调查处理', type: '多选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>事故调查处理“四不放过”原则包括（　）。', options: ['事故原因未查清不放过', '责任人员未处理不放过', '整改措施未落实不放过', '有关人员未受到教育不放过'], answer: [0,1,2,3], explain: '四项均属于“四不放过”原则的核心内容。', sourceType: 'simulation' },
+
+    { id: 'JS-T-01', subject: 'tech', chapter: '机械安全', type: '单选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>齿轮传动机构最适宜的防护方式是（　）。', options: ['设置全封闭或固定防护装置', '仅悬挂警示带', '由操作人员徒手隔离', '在设备运行时拆除防护罩'], answer: 0, explain: '齿轮啮合区域存在卷入、挤压风险，应采用可靠的固定或封闭防护装置。', sourceType: 'simulation' },
+    { id: 'JS-T-02', subject: 'tech', chapter: '电气安全', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>TN-S系统的典型特征是（　）。', options: ['工作零线N与保护零线PE分开设置', 'N线和PE线合并为一根PEN线', '不设保护线', '设备外壳禁止接地'], answer: 0, explain: 'TN-S系统中中性线N和保护线PE分开，电气设备外露可导电部分与PE线连接。', sourceType: 'simulation' },
+    { id: 'JS-T-03', subject: 'tech', chapter: '电气安全', type: '单选', level: 'A理解记忆', freq: '高频', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>漏电保护器的主要作用是（　）。', options: ['检测剩余电流并在达到动作值时切断电源', '防止机械磨损', '提高设备转速', '替代所有接地和绝缘措施'], answer: 0, explain: '漏电保护用于剩余电流保护，不能替代保护接地、绝缘和日常检查。', sourceType: 'simulation' },
+    { id: 'JS-T-04', subject: 'tech', chapter: '防火防爆', type: '单选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>带电电气火灾在未确认断电前，不宜直接使用（　）。', options: ['直流水扑救', '二氧化碳灭火器', '干粉灭火器', '断电后按现场条件用水扑救'], answer: 0, explain: '带电火灾使用直流水存在触电风险，应先断电或选用适配的气体、干粉灭火器材。', sourceType: 'simulation' },
+    { id: 'JS-T-05', subject: 'tech', chapter: '特种设备', type: '单选', level: 'S必背', freq: '常考', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">常考</span><br>特种设备投入使用前或投入使用后规定期限内，使用单位应依法办理（　）。', options: ['使用登记', '商标注册', '车辆保险理赔', '施工许可证注销'], answer: 0, explain: '特种设备使用单位应按规定办理使用登记，并建立安全技术档案、定期检验。', sourceType: 'simulation' },
+    { id: 'JS-T-06', subject: 'tech', chapter: '起重安全', type: '单选', level: 'B理解辨识', freq: '高频', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">高频</span><br>下列情形中，属于起重作业禁止起吊的是（　）。', options: ['超载或物体重量不清', '吊物绑扎牢固', '信号工按规定指挥', '作业区域已警戒'], answer: 0, explain: '超载、重量不清、信号不清、捆绑不牢、斜拉歪吊等均属于常见禁吊情形。', sourceType: 'simulation' },
+    { id: 'JS-T-07', subject: 'tech', chapter: '机械安全', type: '多选', level: 'A理解记忆', freq: '常考', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>机械设备安全防护装置应满足的要求有（　）。', options: ['结构可靠且不易被随意拆除', '不增加新的危险', '防护装置与设备运行联锁或固定可靠', '不影响必要的检查和维护'], answer: [0,1,2,3], explain: '防护装置应可靠、安全、便于维护，并在需要时与联锁、停机等措施配合。', sourceType: 'simulation' },
+    { id: 'JS-T-08', subject: 'tech', chapter: '防火防爆', type: '多选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>控制可燃性粉尘爆炸风险的常用措施包括（　）。', options: ['及时清扫积尘', '控制点火源', '采用防爆电气和接地措施', '保持通风并控制粉尘浓度'], answer: [0,1,2,3], explain: '粉尘防爆应从可燃物、点火源、氧含量、扩散和爆炸防护等方面综合控制。', sourceType: 'simulation' },
+
+    { id: 'JZ-S-01', subject: 'build', chapter: '危大工程管理', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>危大工程专项施工方案经施工单位审核合格后，还应经（　）审查签字。', options: ['总监理工程师', '材料供应商', '劳务班组长', '建设单位保洁负责人'], answer: 0, explain: '专项方案应由施工单位技术负责人审核签字、加盖单位公章，并由总监理工程师审查签字、加盖执业印章。', sourceType: 'simulation' },
+    { id: 'JZ-S-02', subject: 'build', chapter: '危大工程管理', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>对于超过一定规模的危大工程，施工单位应当组织（　）。', options: ['专家论证', '产品促销', '班组聚餐', '工程结算审计'], answer: 0, explain: '超过一定规模的危大工程专项施工方案，施工单位应组织专家论证。', sourceType: 'simulation' },
+    { id: 'JZ-S-03', subject: 'build', chapter: '脚手架工程', type: '单选', level: 'A理解记忆', freq: '高频', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>扣件式钢管脚手架纵向扫地杆通常应固定在距底座上皮不大于（　）的立杆上。', options: ['200mm', '800mm', '1500mm', '2000mm'], answer: 0, explain: '纵向扫地杆应采用直角扣件固定在距钢管底端不大于200mm处的立杆上；具体以现行规范和方案为准。', sourceType: 'simulation' },
+    { id: 'JZ-S-04', subject: 'build', chapter: '高处作业', type: '单选', level: 'S必背', freq: '高频', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>高处作业安全带的正确使用原则是（　）。', options: ['高挂低用', '低挂高用', '挂在移动的吊钩上', '挂在尖锐棱角处且不加保护'], answer: 0, explain: '安全带应高挂低用，挂点牢固，避免低挂高用和尖锐棱角切割。', sourceType: 'simulation' },
+    { id: 'JZ-S-05', subject: 'build', chapter: '基坑工程', type: '单选', level: 'A理解记忆', freq: '常考', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>基坑监测出现报警值时，现场首先应（　）。', options: ['启动相应应急处置并分析原因', '继续开挖至设计标高', '删除监测数据', '等待事故发生后处理'], answer: 0, explain: '达到报警值应按预案采取暂停、撤人、反压、回填或加固等措施，并组织分析处置。', sourceType: 'simulation' },
+    { id: 'JZ-S-06', subject: 'build', chapter: '施工临时用电', type: '单选', level: 'B理解辨识', freq: '高频', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">高频</span><br>施工现场临时用电“两级保护”通常指（　）。', options: ['总配电箱和开关箱设置漏电保护', '两台变压器', '两根接地极', '两套照明灯具'], answer: 0, explain: '施工现场临时用电一般采用三级配电、两级漏电保护和TN-S接零保护系统。', sourceType: 'simulation' },
+    { id: 'JZ-S-07', subject: 'build', chapter: '危大工程管理', type: '多选', level: 'A理解记忆', freq: '案例高频', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">案例高频</span><br>危大工程专项施工方案应包含的内容有（　）。', options: ['工程概况和编制依据', '施工计划、施工工艺和安全保证措施', '施工管理及作业人员配备、验收要求', '应急处置措施、计算书及相关施工图纸'], answer: [0,1,2,3], explain: '专项方案应覆盖工程概况、依据、计划、工艺、安全措施、人员、验收、应急、计算书和图纸等内容。', sourceType: 'simulation' },
+    { id: 'JZ-S-08', subject: 'build', chapter: '起重机械', type: '多选', level: 'B理解辨识', freq: '常考', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>塔式起重机常见安全保护装置包括（　）。', options: ['起重量限制器', '力矩限制器', '起升高度、行走和变幅限位器', '回转、行走等限位与防风装置'], answer: [0,1,2,3], explain: '起重机械应按规定配置超载、力矩、行程、限位、防风和联锁等安全装置，并保持有效。', sourceType: 'simulation' }
+  ];
+
   var defaultState = {
     checkins: {},
     answers: {},
@@ -1782,7 +1841,265 @@
     }
   }
 
-  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderCalendar(); renderWrong(); }
+  var examSession = null;
+  var examTimerId = null;
+
+  function examBank() {
+    var daily = [];
+    Object.keys(learningDays).forEach(function (dayNo) {
+      var day = learningDays[dayNo];
+      (day.questions || []).forEach(function (q) {
+        daily.push(Object.assign({}, q, {
+          subject: 'law',
+          chapter: (curriculum[Number(dayNo) - 1] || {}).title || ('D' + dayNo),
+          sourceType: q.sourceType || 'daily',
+          year: q.year || null
+        }));
+      });
+    });
+    return daily.concat(examSeedQuestions);
+  }
+
+  function examSourceLabel(q) {
+    if (q.sourceType === 'real') return '历年真题' + (q.year ? '·' + q.year : '');
+    if (q.sourceType === 'imported') return q.sourceName || '导入题库';
+    if (q.sourceType === 'daily') return '每日题卡';
+    return '原创仿真';
+  }
+
+  function shuffleArray(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function stratifiedSample(pool, n) {
+    if (n <= 0 || !pool.length) return [];
+    var groups = {};
+    pool.forEach(function (q) {
+      var key = q.chapter || '未分类';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(q);
+    });
+    var keys = shuffleArray(Object.keys(groups));
+    keys.forEach(function (k) { groups[k] = shuffleArray(groups[k]); });
+    var result = [];
+    var index = 0;
+    while (result.length < n) {
+      var key = keys[index % keys.length];
+      var bucket = groups[key];
+      if (bucket.length) result.push(bucket.shift());
+      var allEmpty = keys.every(function (k) { return groups[k].length === 0; });
+      if (allEmpty) break;
+      index++;
+    }
+    return shuffleArray(result);
+  }
+
+  function buildExamPaper(subjectKey, targetCount) {
+    var pool = examBank().filter(function (q) { return q.subject === subjectKey; });
+    var singles = pool.filter(function (q) { return !Array.isArray(q.answer); });
+    var multis = pool.filter(function (q) { return Array.isArray(q.answer); });
+    var n = Math.min(targetCount, pool.length);
+    var singleCount = Math.min(Math.round(n * 0.82), singles.length);
+    var multiCount = Math.min(n - singleCount, multis.length);
+    var selected = stratifiedSample(singles, singleCount)
+      .concat(stratifiedSample(multis, multiCount));
+
+    if (selected.length < n) {
+      var used = {};
+      selected.forEach(function (q) { used[q.id] = true; });
+      var rest = shuffleArray(pool.filter(function (q) { return !used[q.id]; }));
+      selected = selected.concat(rest.slice(0, n - selected.length));
+    }
+    return shuffleArray(selected);
+  }
+
+  function formatExamClock(seconds) {
+    var m = Math.floor(seconds / 60);
+    var s = seconds % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderExamHome() {
+    var bank = examBank();
+    $('examSubjectGrid').innerHTML = Object.keys(EXAM_BLUEPRINTS).map(function (key) {
+      var bp = EXAM_BLUEPRINTS[key];
+      var qs = bank.filter(function (q) { return q.subject === key; });
+      var single = qs.filter(function (q) { return !Array.isArray(q.answer); }).length;
+      var multi = qs.length - single;
+      var disabled = qs.length === 0;
+      return '<div class="exam-subject">' +
+        '<div class="exam-subject-head"><div><h3>' + bp.name + '</h3>' +
+        '<p>' + bp.structure + '；合格线' + bp.pass + '分。</p></div>' +
+        '<span class="tag ' + (disabled ? 'gray' : 'green') + '">' + qs.length + '题</span></div>' +
+        '<div class="exam-meta">' +
+          '<span class="tag gray">单选' + single + '</span>' +
+          '<span class="tag gray">多选' + multi + '</span>' +
+          (bp.subjective ? '<span class="tag orange">案例题待专项导入</span>' : '<span class="tag blue">客观题</span>') +
+        '</div>' +
+        '<button class="btn primary exam-start" data-subject="' + key + '"' + (disabled ? ' disabled' : '') + '>' +
+          (disabled ? '题库建设中' : '随机生成智能练习卷') +
+        '</button>' +
+      '</div>';
+    }).join('');
+    $('examSubjectGrid').querySelectorAll('[data-subject]').forEach(function (btn) {
+      btn.addEventListener('click', function () { startExam(btn.dataset.subject); });
+    });
+  }
+
+  function startExam(subjectKey) {
+    var questions = buildExamPaper(subjectKey, 10);
+    if (!questions.length) { toast('该科目暂无可组卷题目'); return; }
+    if (examTimerId) clearInterval(examTimerId);
+    examSession = {
+      subject: subjectKey,
+      questions: questions,
+      answers: {},
+      submitted: false,
+      seconds: 0,
+      result: null
+    };
+    renderExamRunner();
+    switchView('exam');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    examTimerId = setInterval(function () {
+      if (!examSession || examSession.submitted) return;
+      examSession.seconds++;
+      var el = $('examTimerText');
+      if (el) el.textContent = formatExamClock(examSession.seconds);
+    }, 1000);
+  }
+
+  function gradeExamAnswer(q, chosen) {
+    if (Array.isArray(q.answer)) {
+      if (!Array.isArray(chosen) || !chosen.length) return { score: 0, full: false };
+      var correct = q.answer.slice().sort().join(',');
+      var actual = chosen.slice().sort().join(',');
+      if (correct === actual) return { score: 2, full: true };
+      var hasWrong = chosen.some(function (i) { return q.answer.indexOf(i) < 0; });
+      if (hasWrong) return { score: 0, full: false };
+      return { score: chosen.length * 0.5, full: false };
+    }
+    return { score: chosen === q.answer ? 1 : 0, full: chosen === q.answer };
+  }
+
+  function selectExamOption(qid, index) {
+    if (!examSession || examSession.submitted) return;
+    var q = examSession.questions.find(function (x) { return x.id === qid; });
+    if (!q) return;
+    if (Array.isArray(q.answer)) {
+      if (!Array.isArray(examSession.answers[qid])) examSession.answers[qid] = [];
+      var arr = examSession.answers[qid];
+      var pos = arr.indexOf(index);
+      if (pos >= 0) arr.splice(pos, 1); else arr.push(index);
+    } else {
+      examSession.answers[qid] = index;
+    }
+    renderExamRunner();
+  }
+
+  function submitExam() {
+    if (!examSession || examSession.submitted) return;
+    var unanswered = examSession.questions.filter(function (q) {
+      var a = examSession.answers[q.id];
+      return a === undefined || a === null || (Array.isArray(a) && !a.length);
+    }).length;
+    if (unanswered > 0) {
+      toast('还有' + unanswered + '题未作答');
+      return;
+    }
+    if (examTimerId) clearInterval(examTimerId);
+    var earned = 0, total = 0, fullCount = 0;
+    examSession.questions.forEach(function (q) {
+      var point = Array.isArray(q.answer) ? 2 : 1;
+      var grade = gradeExamAnswer(q, examSession.answers[q.id]);
+      total += point;
+      earned += grade.score;
+      if (grade.full) fullCount++;
+      if (!grade.full) addWrongFromQuestion(q, examSession.answers[q.id]);
+    });
+    examSession.submitted = true;
+    examSession.result = { earned: earned, total: total, fullCount: fullCount };
+    saveState();
+    renderExamRunner();
+    renderWrong();
+    renderHero();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function exitExam() {
+    if (examTimerId) clearInterval(examTimerId);
+    examSession = null;
+    renderExamRunner();
+  }
+
+  function renderExamRunner() {
+    var host = $('examRunner');
+    if (!examSession) { host.innerHTML = ''; return; }
+    var bp = EXAM_BLUEPRINTS[examSession.subject];
+    var s = examSession;
+    var resultHtml = '';
+    if (s.submitted && s.result) {
+      var percent = Math.round(s.result.earned / s.result.total * 100);
+      resultHtml = '<div class="exam-result-score"><b>' + s.result.earned.toFixed(1) + ' / ' + s.result.total + ' 分</b>' +
+        '<span>得分率' + percent + '%；完全正确' + s.result.fullCount + '/' + s.questions.length + '题；错题已进入错题本</span></div>';
+    }
+    var questionsHtml = s.questions.map(function (q, qi) {
+      var chosen = s.answers[q.id];
+      var options = q.options.map(function (op, oi) {
+        var cls = 'option';
+        var chosenArr = Array.isArray(chosen) ? chosen : (chosen === null || chosen === undefined ? [] : [chosen]);
+        if (s.submitted) {
+          cls += ' disabled';
+          var correctIndexes = Array.isArray(q.answer) ? q.answer : [q.answer];
+          if (correctIndexes.indexOf(oi) >= 0) cls += ' correct';
+          if (chosenArr.indexOf(oi) >= 0 && correctIndexes.indexOf(oi) < 0) cls += ' wrong';
+        } else if (chosenArr.indexOf(oi) >= 0) {
+          cls += ' selected';
+        }
+        return '<div class="' + cls + '" data-exam-q="' + q.id + '" data-exam-i="' + oi + '">' +
+          String.fromCharCode(65 + oi) + '. ' + op + '</div>';
+      }).join('');
+      var grade = s.submitted ? gradeExamAnswer(q, chosen) : null;
+      return '<div class="question" data-exam-qid="' + q.id + '">' +
+        '<div class="q-title"><span class="q-type">' + (qi + 1) + '.' + q.type + '</span>' + q.title + '</div>' +
+        '<div class="exam-meta"><span class="tag gray">' + escapeHtml(q.chapter || '未分类') + '</span>' +
+        '<span class="tag gray">' + examSourceLabel(q) + '</span></div>' +
+        '<div class="options">' + options + '</div>' +
+        (s.submitted ? '<div class="explain show"><b>解析：</b>' + q.explain +
+          '<br><b>本题得分：</b>' + grade.score.toFixed(1) + '分</div>' : '') +
+      '</div>';
+    }).join('');
+
+    host.innerHTML = '<div class="card">' +
+      '<div class="exam-timer"><b>' + bp.name + ' · 智能练习卷</b><span id="examTimerText">' + formatExamClock(s.seconds) + '</span></div>' +
+      resultHtml +
+      '<div class="note">本组卷共' + s.questions.length + '题，按题型比例和章节覆盖随机抽取；多选题错选不得分，少选且无错选时每个正确选项得0.5分。</div>' +
+      questionsHtml +
+      '<div class="btn-row">' +
+        (s.submitted
+          ? '<button class="btn secondary" id="examBack">返回科目</button><button class="btn primary" id="examAgain">再抽一套</button>'
+          : '<button class="btn secondary" id="examExit">退出组卷</button><button class="btn primary" id="examSubmit">提交判分</button>') +
+      '</div>' +
+    '</div>';
+
+    if (!s.submitted) {
+      host.querySelectorAll('[data-exam-q]').forEach(function (el) {
+        el.addEventListener('click', function () { selectExamOption(el.dataset.examQ, Number(el.dataset.examI)); });
+      });
+      $('examSubmit').addEventListener('click', submitExam);
+      $('examExit').addEventListener('click', exitExam);
+    } else {
+      $('examBack').addEventListener('click', exitExam);
+      $('examAgain').addEventListener('click', function () { startExam(s.subject); });
+    }
+  }
+
+  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderCalendar(); renderWrong(); renderExamHome(); }
   renderAll();
   initSyncPanel();
 })();
