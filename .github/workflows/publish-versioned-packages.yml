@@ -16,20 +16,23 @@ jobs:
   packages:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out full history
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Build immutable version packages
+      - name: Build immutable version package
         run: |
           set -euo pipefail
+          VERSION_CODE=$(jq -r '.versionCode' sync-feed/manifest.json)
+          if [ -z "$VERSION_CODE" ] || [ "$VERSION_CODE" = "null" ]; then
+            echo 'manifest versionCode is invalid'
+            exit 1
+          fi
           mkdir -p sync-feed/packages
-          cp sync-feed/index.html sync-feed/packages/v2.html
-          git show cd613a81ba47b9d596e7d32e9e0dbfd4492289fe:sync-feed/index.html > sync-feed/packages/v1.html
-          sha256sum sync-feed/packages/v1.html sync-feed/packages/v2.html
+          PACKAGE="sync-feed/packages/v${VERSION_CODE}.html"
+          cp sync-feed/index.html "$PACKAGE"
+          sha256sum "$PACKAGE"
 
-      - name: Commit packages
+      - name: Commit package
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -38,6 +41,6 @@ jobs:
           if git diff --staged --quiet; then
             echo 'No package changes'
           else
-            git commit -m 'chore: publish immutable content packages'
+            git commit -m 'chore: publish immutable content package'
             git push
           fi
