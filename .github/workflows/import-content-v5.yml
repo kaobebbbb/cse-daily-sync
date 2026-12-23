@@ -1,0 +1,48 @@
+name: import-content-v5
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v5.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v5
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/9E3cS4hokP"
+          EXPECTED_SHA: "2ce68afbba669f4c8d346dbb02c9391ac6823ce96ebfcf5eacf9ca914f26955d"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v5.html
+          jq -n \
+            --arg versionName "D1-D4多日内容与学习日历" \
+            --arg publishedAt "2026-12-23T15:03:52+08:00" \
+            --arg sha "$EXPECTED_SHA" \
+            --arg notes "新增D1-D4内容库、前一天/后一天切换、计划页学习日历和按日期完成记录；D3为全员安全生产责任制，D4为安全生产投入与费用。" \
+            '{versionCode:5,versionName:$versionName,publishedAt:$publishedAt,indexHtmlUrl:"packages/v5.html",sha256:$sha,minAppVersionCode:2,notes:$notes}' \
+            > sync-feed/manifest.json
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v5.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v5 multiday library and calendar'
+            git push
+          fi
