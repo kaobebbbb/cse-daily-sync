@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="注安学习" />
+  <meta name="theme-color" content="#005BAC" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23005BAC'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E5%AE%89%3C/text%3E%3C/svg%3E" />
+  <title>注安每日学习</title>
+  <link rel="manifest" href='data:application/manifest+json,{"name":"注安每日学习","short_name":"注安学习","start_url":".","display":"standalone","background_color":"#F4F7FB","theme_color":"#005BAC"}' />
+  <style>
+    :root {
+      --blue: #005BAC;
+      --blue-dark: #003C7E;
+      --blue-light: #E8F1FA;
+      --text: #172033;
+      --muted: #667085;
+      --line: #E2E8F0;
+      --bg: #F4F7FB;
+      --green: #12805C;
+      --green-bg: #E7F6F0;
+      --red: #C0392B;
+      --red-bg: #FDECEA;
+      --orange: #B76E00;
+      --orange-bg: #FFF4D8;
+      --shadow: 0 8px 24px rgba(16, 42, 72, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { min-height: 100vh; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    .app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+    .hero { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); color: #fff; padding: calc(22px + env(safe-area-inset-top)) 20px 26px; border-radius: 0 0 26px 26px; box-shadow: var(--shadow); }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hero h1 { margin: 0 0 8px; font-size: 23px; letter-spacing: .5px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.6; }
+    .date-pill { flex: none; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); padding: 8px 10px; border-radius: 999px; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+    .stat { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .stat b { display: block; font-size: 18px; margin-bottom: 3px; }
+    .stat span { font-size: 11px; color: rgba(255,255,255,.78); }
+    main { padding: 16px 14px 20px; }
+    .view { display: none; animation: fade .18s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .card { background: #fff; border-radius: var(--radius); padding: 17px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,.7); }
+    .card h2 { margin: 0 0 13px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { margin: 15px 0 8px; font-size: 15px; color: var(--blue-dark); }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; background: var(--blue-light); color: var(--blue-dark); }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.orange { background: var(--orange-bg); color: var(--orange); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.gray { background: #EEF1F5; color: var(--muted); }
+    .meta-line { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .point { padding: 11px 12px; background: #F8FBFF; border-left: 4px solid var(--blue); border-radius: 10px; margin: 9px 0; line-height: 1.72; font-size: 14px; }
+    .point strong { color: var(--blue-dark); }
+    .warn { background: var(--orange-bg); border-left-color: #E0A106; }
+    .question { padding: 14px 0; border-top: 1px solid var(--line); }
+    .question:first-of-type { border-top: 0; padding-top: 4px; }
+    .q-title { font-size: 14px; font-weight: 700; line-height: 1.7; margin-bottom: 10px; }
+    .q-type { color: var(--blue); margin-right: 5px; }
+    .options { display: grid; gap: 8px; }
+    .option { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 11px; font-size: 14px; line-height: 1.55; cursor: pointer; transition: .15s; }
+    .option:hover { border-color: #9CC2E5; background: #F8FBFF; }
+    .option.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); font-weight: 700; }
+    .option.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
+    .option.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); font-weight: 700; }
+    .option.disabled { pointer-events: none; }
+    .explain { display: none; margin-top: 10px; padding: 10px 11px; border-radius: 11px; background: #F6F8FB; color: #344054; font-size: 13px; line-height: 1.7; }
+    .explain.show { display: block; }
+    .explain b { color: var(--blue-dark); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 13px; }
+    .btn { border: 0; border-radius: 13px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+    .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(0,91,172,.22); }
+    .btn.primary:active { transform: scale(.985); background: var(--blue-dark); }
+    .btn.secondary { background: #EEF4FA; color: var(--blue-dark); }
+    .btn.ghost { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+    .btn.danger { background: var(--red-bg); color: var(--red); }
+    .btn.full { width: 100%; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    textarea, input, select { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 11px; font-size: 14px; font-family: inherit; color: var(--text); background: #fff; outline: none; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.65; }
+    textarea:focus, input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,91,172,.1); }
+    label.field { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+    label.field span { display: block; margin-bottom: 6px; }
+    .plan-item { display: flex; gap: 11px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+    .plan-item:first-child { border-top: 0; padding-top: 2px; }
+    .day-no { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #EEF4FA; color: var(--blue-dark); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .plan-item.done .day-no { background: var(--green-bg); color: var(--green); }
+    .plan-item.current .day-no { background: var(--blue); color: #fff; }
+    .plan-main { flex: 1; min-width: 0; }
+    .plan-main b { display: block; font-size: 14px; margin-bottom: 4px; }
+    .plan-main small { color: var(--muted); line-height: 1.5; }
+    .wrong-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0; background: #fff; }
+    .wrong-item.mastered { opacity: .62; }
+    .wrong-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .wrong-q { font-size: 14px; font-weight: 700; line-height: 1.65; }
+    .wrong-meta { font-size: 12px; color: var(--muted); line-height: 1.65; margin: 7px 0; }
+    .wrong-actions { display: flex; gap: 8px; margin-top: 9px; }
+    .mini-btn { border: 0; border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .mini-btn.green { background: var(--green-bg); color: var(--green); }
+    .mini-btn.gray { background: #EEF1F5; color: var(--muted); }
+    .empty { text-align: center; padding: 34px 18px; color: var(--muted); }
+    .empty .icon { font-size: 34px; margin-bottom: 8px; }
+    .empty p { margin: 6px 0; font-size: 13px; line-height: 1.7; }
+    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .tab { border: 0; background: transparent; padding: 10px 4px 9px; color: #8A94A6; font-size: 11px; cursor: pointer; }
+    .tab .ticon { display: block; font-size: 20px; line-height: 1.2; margin-bottom: 3px; }
+    .tab.active { color: var(--blue); font-weight: 800; }
+    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(12px); background: rgba(23,32,51,.92); color: #fff; padding: 10px 15px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.7; background: #F8FAFC; border-radius: 12px; padding: 10px 11px; }
+    .phase { border-left: 3px solid #B9D4EE; padding: 0 0 4px 12px; margin: 12px 0; }
+    .phase b { font-size: 14px; color: var(--blue-dark); }
+    .phase p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .switch-row:first-child { border-top: 0; }
+    .switch-row b { font-size: 14px; display:block; margin-bottom:3px; }
+    .switch-row small { color: var(--muted); font-size: 12px; line-height:1.5; }
+    .badge-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 8px; }
+    .lv { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; }
+    .lv-s { background: var(--red-bg); color: var(--red); }
+    .lv-a { background: var(--orange-bg); color: var(--orange); }
+    .lv-b { background: var(--blue-light); color: var(--blue-dark); }
+    .lv-c { background: #EEF1F5; color: var(--muted); }
+    .freq { background: #F0EAFE; color: #6941C6; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-row">
+      <div>
+        <h1 id="heroTitle">注安每日学习</h1>
+        <p id="heroDate">2026年12月23日 · D1 · 法律法规</p>
+      </div>
+      <div class="date-pill" id="heroPill">冲刺四科</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statStreak">0</b><span>连续学习</span></div>
+      <div class="stat"><b id="statDone">0</b><span>完成天数</span></div>
+      <div class="stat"><b id="statRate">--</b><span>正确率</span></div>
+      <div class="stat"><b id="statWrong">0</b><span>错题</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 今日学习 ===== -->
+    <section class="view active" id="view-today">
+      <div class="card">
+        <div class="meta-line">
+          <span class="tag" id="daySubject">法律法规</span>
+          <span class="tag green" id="dayStatus">今日可学</span>
+          <span class="tag gray">建议60—90分钟</span>
+        </div>
+        <h2 id="dayTitle">D1｜安全生产工作方针与“三管三必须”</h2>
+        <div id="cardContent"></div>
+      </div>
+
+      <div class="card">
+        <h2>每日一练</h2>
+        <div id="quizWrap"></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="resetQuiz">重做本题</button>
+          <button class="btn primary" id="finishDay">完成今日学习</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== 学习计划 ===== -->
+    <section class="view" id="view-plan">
+      <div class="card">
+        <h2>考点分级说明</h2>
+        <div class="point"><span class="lv lv-s">S必背</span>数字期限、责任主体、法定程序、事故等级、报告时限、罚则和案例模板，需准确回忆或默写。</div>
+        <div class="point"><span class="lv lv-a">A理解记忆</span>制度、流程、分类、安全措施和答题框架，需能复述核心要点。</div>
+        <div class="point"><span class="lv lv-b">B理解辨识</span>概念、原理、适用条件和易混情形，需能判断正误并匹配场景。</div>
+        <div class="point"><span class="lv lv-c">C了解</span>低频背景或边缘细节，有基本印象即可。</div>
+        <div class="point"><span class="lv freq">考频标签</span>高频、常考、偶考、新增/变动；实务案例另标“案例高频”。</div>
+        <p class="note">考频为依据历年真题规律形成的定性分级，并非官方公布的考试频次统计；若涉及具体考查年份或次数，以真题和权威资料核验结果为准。</p>
+      </div>
+
+      <div class="card">
+        <h2>学习时间分配</h2>
+        <div class="point"><strong>8—10分钟：</strong>错题重测与昨日考点回忆。</div>
+        <div class="point"><strong>25—35分钟：</strong>学习一个高频考点或知识模块。</div>
+        <div class="point"><strong>20—30分钟：</strong>完成对应题量练习，或客观题加一个实务小问。</div>
+        <div class="point"><strong>10—15分钟：</strong>订正错题、记录依据并安排复习日期。</div>
+        <div class="point warn"><strong>周末2—4小时：</strong>计时真题模块、实务案例手写、错题深度复盘和下周计划。</div>
+      </div>
+
+      <div class="card">
+        <h2>四科冲刺策略</h2>
+        <div class="point"><strong>时间资源：</strong>工作日60—90分钟、周末每天2—4小时；按约43周估算，总时长约391—673小时，常态约530小时，可支撑四科系统学习、真题训练和案例手写。</div>
+        <div class="phase">
+          <b>第一阶段：法规核心＋管理框架</b>
+          <p>2026.12.23—2027.1.31，每周5天法规、1天管理预习、1天周测复盘。</p>
+        </div>
+        <div class="phase">
+          <b>第二阶段：管理精讲＋法规真题</b>
+          <p>2027.2.1—3.31，完成管理核心章节，并通过真题滚动巩固法规。</p>
+        </div>
+        <div class="phase">
+          <b>第三阶段：技术基础＋管理强化</b>
+          <p>2027.4.1—5.31，突破机械、电气、特种设备、防火防爆和危化品考点。</p>
+        </div>
+        <div class="phase">
+          <b>第四阶段：实务案例＋三科融合</b>
+          <p>2027.6.1—7.31，按“其他安全”通用案例训练辨识、整改、应急、调查和防范措施。</p>
+        </div>
+        <div class="phase">
+          <b>第五阶段：真题与案例专项</b>
+          <p>2027.8.1—9.20，四科真题模块化训练，实务按采分点手写答案。</p>
+        </div>
+        <div class="phase">
+          <b>第六阶段：模考与错题冲刺</b>
+          <p>2027.9.21至考前，整卷模拟、错题三刷、数字期限和案例模板集中背诵。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>前14天顺序</h2>
+        <div id="planList"></div>
+      </div>
+    </section>
+
+    <!-- ===== 错题本 ===== -->
+    <section class="view" id="view-wrong">
+      <div class="card">
+        <h2>错题系统</h2>
+        <div class="meta-line">
+          <button class="tag orange" data-filter="all" id="filterAll">全部</button>
+          <button class="tag red" data-filter="unmastered" id="filterUn">未掌握</button>
+          <button class="tag green" data-filter="mastered" id="filterDone">已掌握</button>
+        </div>
+        <div id="wrongList"></div>
+      </div>
+      <div class="card">
+        <h2>手动补录错题</h2>
+        <label class="field"><span>题干或考点关键词</span><input id="manualQ" placeholder="例如：重大危险源备案期限" /></label>
+        <label class="field"><span>正确答案 / 依据</span><textarea id="manualA" placeholder="填写正确结论、法条依据或答题模板"></textarea></label>
+        <label class="field"><span>错误类型</span>
+          <select id="manualType">
+            <option>知识盲区</option><option>数字期限混淆</option><option>相似概念混淆</option>
+            <option>审题失误</option><option>多选漏选</option><option>案例表达不规范</option>
+          </select>
+        </label>
+        <button class="btn primary full" id="addManualWrong">加入错题本</button>
+      </div>
+    </section>
+
+    <!-- ===== 我的 ===== -->
+    <section class="view" id="view-me">
+      <div class="card">
+        <h2>学习数据</h2>
+        <div class="note">数据保存在当前浏览器本地。清理浏览器缓存可能导致记录丢失，建议定期导出备份。</div>
+        <div class="btn-row">
+          <button class="btn primary" id="exportData">导出备份</button>
+          <button class="btn secondary" id="importBtn">导入备份</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+      </div>
+      <div class="card">
+        <h2>学习笔记 / 粘贴推送内容</h2>
+        <p class="note">每日7:30豆包推送的后续内容，可复制到此处保存。笔记仅存储在本设备浏览器中。</p>
+        <label class="field">
+          <span>补充内容</span>
+          <textarea id="dailyNote" placeholder="可粘贴D2及以后的知识卡片、题目或个人总结……"></textarea>
+        </label>
+      </div>
+      <div class="card">
+        <h2>推送与提醒</h2>
+        <div class="switch-row">
+          <div><b>豆包每日推送</b><small>已设置每天07:30生成知识卡片、每日一练和复习任务。</small></div>
+          <span class="tag green">已开启</span>
+        </div>
+        <div class="switch-row">
+          <div><b>浏览器内提醒</b><small>仅在本页面保持打开时有效；手机关闭网页后不能保证系统级推送。</small></div>
+          <button class="mini-btn green" id="enableNotify">开启</button>
+        </div>
+        <div class="switch-row">
+          <div><b>添加到手机桌面</b><small>iPhone使用Safari“分享→添加到主屏幕”；安卓浏览器选择“添加到桌面/安装应用”。</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>内容同步</h2>
+        <div class="note" id="syncSummary">正在读取同步状态……</div>
+        <div class="btn-row">
+          <button class="btn primary" id="syncNowBtn">立即同步</button>
+          <button class="btn secondary" id="syncSourceBtn">配置内容源</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn secondary" id="syncResetBtn">恢复内置内容</button>
+        </div>
+        <div class="note">内容源填写到 <b>manifest.json</b> 的 Raw 地址或其所在目录地址。未配置远程源时，App 使用安装包内置内容，学习记录仍保存在本机。</div>
+      </div>
+      <div class="card">
+        <h2>使用说明</h2>
+        <p class="note">1. 每日先完成回忆复习，再学习卡片和练习。<br>2. 答错的题目会自动进入错题本。<br>3. 错题按次日、第3天、第7天、第15天复习；连续两次答对可标记已掌握。<br>4. 周末按2—4小时安排计时真题、案例手写、错题复盘和下周计划。<br>5. 后续题目由豆包每日07:30定时任务按四科冲刺计划继续生成。<br>6. 每个考点均标注S/A/B/C掌握等级和高频、常考、偶考等考频标签，优先完成S级和高频内容。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <div class="tabs">
+      <button class="tab active" data-view="today"><span class="ticon">📘</span>今日</button>
+      <button class="tab" data-view="plan"><span class="ticon">🗓️</span>计划</button>
+      <button class="tab" data-view="wrong"><span class="ticon">❌</span>错题</button>
+      <button class="tab" data-view="me"><span class="ticon">👤</span>我的</button>
+    </div>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var STORAGE_KEY = 'cseStudyAppV1';
+  var START_DATE = new Date(2026, 11, 23);
+
+  var curriculum = [
+    { day: 1, title: '安全生产方针、“三管三必须”和工作机制', subject: '法律法规', available: true },
+    { day: 2, title: '主要负责人安全生产职责', subject: '法律法规' },
+    { day: 3, title: '全员安全生产责任制', subject: '法律法规' },
+    { day: 4, title: '安全生产投入与安全生产费用', subject: '法律法规' },
+    { day: 5, title: '安全生产管理机构和人员配备', subject: '法律法规' },
+    { day: 6, title: '安全教育培训与特种作业人员', subject: '法律法规' },
+    { day: 7, title: '第一周混合测试与错题复盘', subject: '周测' },
+    { day: 8, title: '建设项目安全设施“三同时”', subject: '法律法规' },
+    { day: 9, title: '重大危险源管理', subject: '法律法规' },
+    { day: 10, title: '隐患排查治理与双重预防机制', subject: '法律法规' },
+    { day: 11, title: '危险作业与特殊作业审批', subject: '法律法规' },
+    { day: 12, title: '发包出租与承包商安全管理', subject: '法律法规' },
+    { day: 13, title: '应急救援、事故报告和调查处理', subject: '法律法规' },
+    { day: 14, title: '第二周混合测试与错题复盘', subject: '周测' }
+  ];
+
+  var day1 = {
+    card: [
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>安全生产工作方针：</strong>安全第一、预防为主、综合治理，从源头上防范化解重大安全风险。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>首要理念：</strong>以人为本，坚持人民至上、生命至上，把保护人民生命安全摆在首位。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>“三管三必须”：</strong>管行业必须管安全、管业务必须管安全、管生产经营必须管安全。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>工作机制：</strong>生产经营单位负责、职工参与、政府监管、行业自律和社会监督。' },
+      { type: 'warn', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">高频易错</span></div><strong>易错提示：</strong>“管生产经营必须管安全”不能简写为“管生产必须管安全”；工作机制五个主体中，多选题易遗漏“行业自律”。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">今日必背</span></div>方针12字、“三管三必须”三个分句、工作机制五个主体。' }
+    ],
+    questions: [
+      {
+        id: 'D1Q1', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>我国安全生产工作的方针是（　）。',
+        options: ['安全第一、预防为主、综合治理', '安全第一、防治结合、综合治理', '以人为本、预防为主、群防群治', '人民至上、生命至上、源头治理'],
+        answer: 0, explain: '安全生产工作方针是“安全第一、预防为主、综合治理”。'
+      },
+      {
+        id: 'D1Q2', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列不属于“三管三必须”要求的是（　）。',
+        options: ['管行业必须管安全', '管业务必须管安全', '管生产经营必须管安全', '管教育培训必须管安全'],
+        answer: 3, explain: '“三管三必须”不包括“管教育培训必须管安全”。'
+      },
+      {
+        id: 'D1Q3', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>安全生产工作机制包括（　）。',
+        options: ['生产经营单位负责', '职工参与', '政府监管', '行业自律', '社会监督'],
+        answer: [0,1,2,3,4], explain: '安全生产工作机制为生产经营单位负责、职工参与、政府监管、行业自律和社会监督。'
+      }
+    ]
+  };
+
+  var defaultState = {
+    checkins: {},
+    answers: {},
+    wrong: [],
+    notes: {},
+    wrongFilter: 'all',
+    notifyEnabled: false
+  };
+
+  function plainQuestionText(html) {
+    return String(html == null ? '' : html)
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]*>/g, '')
+      .replace(/（\s*）/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function normalizeState(data) {
+    var merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), data || {});
+    if (Array.isArray(merged.wrong)) {
+      merged.wrong.forEach(function (item) {
+        if (item && item.qid && /<[^>]+>/.test(item.title || '')) {
+          item.title = plainQuestionText(item.title);
+        }
+      });
+    }
+    return merged;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultState));
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+
+  var state = loadState();
+  var selected = {};
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function $(id) { return document.getElementById(id); }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+  function dayDiff(a, b) { return Math.floor((a - b) / 86400000); }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function calcStreak() {
+    var streak = 0;
+    var d = new Date();
+    if (!state.checkins[dateKey(d)]) d.setDate(d.getDate() - 1);
+    while (state.checkins[dateKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    return streak;
+  }
+  function dateKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+  function renderHero() {
+    var now = new Date();
+    var diff = Math.max(0, dayDiff(now, START_DATE) + 1);
+    var dayNo = diff <= 14 ? diff : 14;
+    var item = curriculum[dayNo - 1];
+    $('heroDate').textContent = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 · D' + dayNo + ' · ' + item.subject;
+    $('heroTitle').textContent = '注安每日学习';
+    $('daySubject').textContent = item.subject;
+    $('dayTitle').textContent = 'D' + item.day + '｜' + item.title;
+    $('dayStatus').textContent = state.checkins[todayKey()] ? '今日已完成' : '今日可学';
+    $('dayStatus').className = state.checkins[todayKey()] ? 'tag green' : 'tag orange';
+    $('statStreak').textContent = calcStreak();
+    $('statDone').textContent = Object.keys(state.checkins).length;
+    var ans = Object.keys(state.answers);
+    var correct = ans.filter(function(id){ return state.answers[id].correct; }).length;
+    $('statRate').textContent = ans.length ? Math.round(correct / ans.length * 100) + '%' : '--';
+    $('statWrong').textContent = state.wrong.filter(function(w){ return !w.mastered; }).length;
+    $('dailyNote').value = state.notes['D' + dayNo] || '';
+  }
+
+  function renderCard() {
+    $('cardContent').innerHTML = day1.card.map(function (b) {
+      return '<div class="point ' + (b.type === 'warn' ? 'warn' : '') + '">' + b.html + '</div>';
+    }).join('') + '<h3>今日回忆</h3><div class="point">不看资料，复述方针、“三管三必须”和五方工作机制。</div>';
+  }
+
+  function isAnswerCorrect(q, chosen) {
+    if (Array.isArray(q.answer)) {
+      if (!Array.isArray(chosen)) return false;
+      var a = q.answer.slice().sort().join(',');
+      var b = chosen.slice().sort().join(',');
+      return a === b;
+    }
+    return chosen === q.answer;
+  }
+
+  function renderQuiz() {
+    var wrap = $('quizWrap');
+    wrap.innerHTML = day1.questions.map(function (q, qi) {
+      var saved = state.answers[q.id];
+      var hasDraft = Object.prototype.hasOwnProperty.call(selected, q.id)
+        && selected[q.id] !== undefined
+        && selected[q.id] !== null;
+      var chosen = hasDraft
+        ? selected[q.id]
+        : (saved ? saved.chosen : (Array.isArray(q.answer) ? [] : null));
+      var submitted = !!saved;
+      var options = q.options.map(function (op, oi) {
+        var cls = 'option';
+        if (submitted) {
+          cls += ' disabled';
+          var correctIndexes = Array.isArray(q.answer) ? q.answer : [q.answer];
+          if (correctIndexes.indexOf(oi) >= 0) cls += ' correct';
+          var chosenArr = Array.isArray(chosen) ? chosen : (chosen === null ? [] : [chosen]);
+          if (chosenArr.indexOf(oi) >= 0 && correctIndexes.indexOf(oi) < 0) cls += ' wrong';
+        } else if (Array.isArray(chosen) ? chosen.indexOf(oi) >= 0 : chosen === oi) {
+          cls += ' selected';
+        }
+        return '<div class="' + cls + '" data-q="' + q.id + '" data-i="' + oi + '">' + String.fromCharCode(65+oi) + '. ' + op + '</div>';
+      }).join('');
+      return '<div class="question" data-qid="' + q.id + '">' +
+        '<div class="q-title"><span class="q-type">[' + q.type + ']</span>' + q.title + '</div>' +
+        '<div class="options">' + options + '</div>' +
+        '<button class="btn primary full submit-q" data-q="' + q.id + '" style="margin-top:10px;' + (submitted ? 'display:none' : '') + '">提交答案</button>' +
+        '<div class="explain ' + (submitted ? 'show' : '') + '"><b>解析：</b>' + q.explain + '</div>' +
+      '</div>';
+    }).join('');
+
+    wrap.querySelectorAll('.option').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var qid = el.dataset.q;
+        var qi = Number(el.dataset.i);
+        var q = day1.questions.find(function(x){ return x.id === qid; });
+        if (state.answers[qid]) return;
+        if (Array.isArray(q.answer)) {
+          if (!Array.isArray(selected[qid])) selected[qid] = [];
+          var arr = selected[qid];
+          var pos = arr.indexOf(qi);
+          if (pos >= 0) arr.splice(pos, 1); else arr.push(qi);
+        } else {
+          selected[qid] = qi;
+        }
+        renderQuiz();
+      });
+    });
+    wrap.querySelectorAll('.submit-q').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qid = btn.dataset.q;
+        var q = day1.questions.find(function(x){ return x.id === qid; });
+        var chosen = selected[qid];
+        if (chosen === undefined || chosen === null || (Array.isArray(chosen) && chosen.length === 0)) {
+          toast('请先选择答案'); return;
+        }
+        var correct = isAnswerCorrect(q, chosen);
+        state.answers[qid] = { chosen: chosen, correct: correct, time: new Date().toISOString() };
+        if (!correct) addWrongFromQuestion(q, chosen);
+        saveState(); renderQuiz(); renderHero(); renderWrong();
+        toast(correct ? '回答正确' : '已加入错题本');
+      });
+    });
+  }
+
+  function answerText(q, indexes) {
+    var arr = Array.isArray(indexes) ? indexes : [indexes];
+    return arr.filter(function(i){ return i !== null && i !== undefined; }).map(function(i){ return String.fromCharCode(65+i); }).join('、');
+  }
+  function addWrongFromQuestion(q, chosen) {
+    if (state.wrong.some(function(w){ return w.qid === q.id && !w.mastered; })) return;
+    state.wrong.unshift({
+      id: 'W' + Date.now() + Math.floor(Math.random()*100),
+      qid: q.id,
+      title: plainQuestionText(q.title),
+      myAnswer: answerText(q, chosen),
+      correctAnswer: answerText(q, q.answer),
+      reason: '待归类',
+      basis: q.explain,
+      time: todayKey(),
+      mastered: false,
+      review: ['次日','第3天','第7天','第15天']
+    });
+  }
+
+  function renderPlan() {
+    $('planList').innerHTML = curriculum.map(function (item) {
+      var done = state.checkins[todayKey()] && item.day === 1;
+      var cls = item.day === 1 ? 'current' : '';
+      if (done) cls += ' done';
+      var status = item.available ? '<span class="tag green">已内置</span>' : '<span class="tag gray">按计划更新</span>';
+      return '<div class="plan-item ' + cls + '">' +
+        '<div class="day-no">D' + item.day + '</div>' +
+        '<div class="plan-main"><b>' + item.title + '</b><small>' + item.subject + '</small><div style="margin-top:6px">' + status + '</div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderWrong() {
+    var filter = state.wrongFilter;
+    $('filterAll').className = 'tag ' + (filter === 'all' ? 'orange' : 'gray');
+    $('filterUn').className = 'tag ' + (filter === 'unmastered' ? 'red' : 'gray');
+    $('filterDone').className = 'tag ' + (filter === 'mastered' ? 'green' : 'gray');
+    var list = state.wrong.filter(function (w) {
+      if (filter === 'mastered') return w.mastered;
+      if (filter === 'unmastered') return !w.mastered;
+      return true;
+    });
+    if (!list.length) {
+      $('wrongList').innerHTML = '<div class="empty"><div class="icon">✅</div><p>当前没有符合条件的错题。</p><p>答题错误后会自动进入这里，也可以手动补录。</p></div>';
+      return;
+    }
+    $('wrongList').innerHTML = list.map(function (w) {
+      return '<div class="wrong-item ' + (w.mastered ? 'mastered' : '') + '">' +
+        '<div class="wrong-head"><div class="wrong-q">' + escapeHtml(w.title) + '</div>' +
+        '<span class="tag ' + (w.mastered ? 'green' : 'red') + '">' + (w.mastered ? '已掌握' : '未掌握') + '</span></div>' +
+        '<div class="wrong-meta">我的答案：' + escapeHtml(w.myAnswer || '未记录') + '　正确答案：' + escapeHtml(w.correctAnswer || '见解析') + '</div>' +
+        '<div class="wrong-meta">错因：' + escapeHtml(w.reason) + '｜记录：' + w.time + '</div>' +
+        '<div class="wrong-meta">' + escapeHtml(w.basis || '') + '</div>' +
+        '<div class="wrong-actions">' +
+          '<button class="mini-btn green" data-master="' + w.id + '">' + (w.mastered ? '取消掌握' : '标记已掌握') + '</button>' +
+          '<button class="mini-btn gray" data-del="' + w.id + '">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    $('wrongList').querySelectorAll('[data-master]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var w = state.wrong.find(function(x){ return x.id === b.dataset.master; });
+        if (w) w.mastered = !w.mastered;
+        saveState(); renderWrong(); renderHero();
+      });
+    });
+    $('wrongList').querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.wrong = state.wrong.filter(function(x){ return x.id !== b.dataset.del; });
+        saveState(); renderWrong(); renderHero(); toast('已删除');
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    $('view-' + name).classList.add('active');
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.dataset.view === name); });
+  }
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () { switchView(t.dataset.view); });
+  });
+  $('resetQuiz').addEventListener('click', function () {
+    delete state.answers.D1Q1; delete state.answers.D1Q2; delete state.answers.D1Q3;
+    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D1答题');
+  });
+  $('finishDay').addEventListener('click', function () {
+    state.checkins[todayKey()] = { day: 1, time: new Date().toISOString() };
+    saveState(); renderHero(); renderPlan(); toast('D1学习记录已保存');
+  });
+  $('dailyNote').addEventListener('input', function () {
+    state.notes['D1'] = $('dailyNote').value; saveState();
+  });
+  $('addManualWrong').addEventListener('click', function () {
+    var q = $('manualQ').value.trim(), a = $('manualA').value.trim(), type = $('manualType').value;
+    if (!q || !a) { toast('请填写考点和正确依据'); return; }
+    state.wrong.unshift({
+      id: 'W' + Date.now(), title: q, myAnswer: '手动录入', correctAnswer: a,
+      reason: type, basis: '', time: todayKey(), mastered: false, review: ['次日','第3天','第7天','第15天']
+    });
+    $('manualQ').value = ''; $('manualA').value = '';
+    saveState(); renderWrong(); renderHero(); toast('已加入错题本');
+  });
+  ['all','unmastered','mastered'].forEach(function(f){
+    var el = $('filter' + f.charAt(0).toUpperCase() + f.slice(1));
+    if (el) el.addEventListener('click', function(){ state.wrongFilter = f; saveState(); renderWrong(); });
+  });
+  $('exportData').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '注安学习备份_' + todayKey() + '.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        state = normalizeState(data);
+        saveState(); renderAll(); toast('导入成功');
+      } catch (err) { toast('备份文件格式不正确'); }
+    };
+    reader.readAsText(file);
+  });
+  $('enableNotify').addEventListener('click', function () {
+    if (!('Notification' in window)) { toast('当前浏览器不支持通知'); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm === 'granted') {
+        state.notifyEnabled = true; saveState();
+        new Notification('注安学习提醒已开启', { body: '请保持本页面打开；每日内容以豆包07:30推送为准。' });
+        toast('浏览器提醒已开启');
+      } else { toast('未获得通知权限'); }
+    });
+  });
+
+  function initSyncPanel() {
+    var summary = $('syncSummary');
+    var btnNow = $('syncNowBtn');
+    var btnSource = $('syncSourceBtn');
+    var btnReset = $('syncResetBtn');
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function timeText(ts) {
+      if (!ts) return '暂无';
+      var d = new Date(Number(ts));
+      if (isNaN(d.getTime())) return '暂无';
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' +
+        pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function render(info) {
+      if (!info) return;
+      if (!info.native) {
+        summary.innerHTML = '当前为浏览器网页版，远程同步需安装安卓 App。网页版可通过重新发布链接更新。';
+        return;
+      }
+      var html = [];
+      html.push(info.configured ? '远程内容源：<b>已配置</b>' : '远程内容源：<b>未配置</b>，当前使用安装包内置内容。');
+      html.push('内容版本：<b>' + (info.versionName ? esc(info.versionName) : '内置版本') + '</b>');
+      html.push('上次检查：' + timeText(info.lastCheckAt));
+      html.push('成功同步：' + timeText(info.lastSuccessAt));
+      if (info.message) html.push('同步状态：' + esc(info.message));
+      summary.innerHTML = html.join('<br>');
+      btnNow.disabled = !!info.running;
+    }
+
+    if (window.CSESync) {
+      window.__cseSyncEvent = render;
+      try { render(JSON.parse(window.CSESync.getInfo())); } catch (e) { render({ native: true, configured: false }); }
+      btnNow.addEventListener('click', function () {
+        window.CSESync.syncNow();
+        toast('正在检查内容更新');
+      });
+      btnSource.addEventListener('click', function () { window.CSESync.configureSource(); });
+      btnReset.addEventListener('click', function () { window.CSESync.resetBundle(); });
+    } else {
+      render({ native: false });
+      btnNow.addEventListener('click', function () { toast('请使用安卓 App 内同步功能'); });
+      btnSource.addEventListener('click', function () { toast('请使用安卓 App 内同步功能'); });
+      btnReset.addEventListener('click', function () { toast('网页版无需恢复内置内容'); });
+    }
+  }
+
+  function renderAll() { renderHero(); renderCard(); renderQuiz(); renderPlan(); renderWrong(); }
+  renderAll();
+  initSyncPanel();
+})();
+</script>
+</body>
+</html>

@@ -161,6 +161,19 @@
       </div>
 
       <div class="card">
+        <h2>每日一练</h2>
+        <div id="quizWrap"></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="resetQuiz">重做本题</button>
+          <button class="btn primary" id="finishDay">完成今日学习</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== 学习计划 ===== -->
+    <section class="view" id="view-plan">
+      <div class="card">
         <h2>考点分级说明</h2>
         <div class="point"><span class="lv lv-s">S必背</span>数字期限、责任主体、法定程序、事故等级、报告时限、罚则和案例模板，需准确回忆或默写。</div>
         <div class="point"><span class="lv lv-a">A理解记忆</span>制度、流程、分类、安全措施和答题框架，需能复述核心要点。</div>
@@ -171,35 +184,14 @@
       </div>
 
       <div class="card">
-        <h2>工作日时间分配</h2>
+        <h2>学习时间分配</h2>
         <div class="point"><strong>8—10分钟：</strong>错题重测与昨日考点回忆。</div>
         <div class="point"><strong>25—35分钟：</strong>学习一个高频考点或知识模块。</div>
-        <div class="point"><strong>20—30分钟：</strong>完成12—20道真题，或客观题加一个实务小问。</div>
+        <div class="point"><strong>20—30分钟：</strong>完成对应题量练习，或客观题加一个实务小问。</div>
         <div class="point"><strong>10—15分钟：</strong>订正错题、记录依据并安排复习日期。</div>
         <div class="point warn"><strong>周末2—4小时：</strong>计时真题模块、实务案例手写、错题深度复盘和下周计划。</div>
       </div>
 
-      <div class="card">
-        <h2>每日一练</h2>
-        <div id="quizWrap"></div>
-        <div class="btn-row">
-          <button class="btn secondary" id="resetQuiz">重做本题</button>
-          <button class="btn primary" id="finishDay">完成今日学习</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>学习笔记 / 粘贴推送内容</h2>
-        <p class="note">每日7:30豆包推送的后续内容，可复制到此处保存。笔记仅存储在本设备浏览器中。</p>
-        <label class="field">
-          <span>当日补充内容</span>
-          <textarea id="dailyNote" placeholder="可粘贴D2及以后的知识卡片、题目或个人总结……"></textarea>
-        </label>
-      </div>
-    </section>
-
-    <!-- ===== 学习计划 ===== -->
-    <section class="view" id="view-plan">
       <div class="card">
         <h2>四科冲刺策略</h2>
         <div class="point"><strong>时间资源：</strong>工作日60—90分钟、周末每天2—4小时；按约43周估算，总时长约391—673小时，常态约530小时，可支撑四科系统学习、真题训练和案例手写。</div>
@@ -269,6 +261,14 @@
           <button class="btn secondary" id="importBtn">导入备份</button>
         </div>
         <input type="file" id="importFile" accept="application/json" style="display:none" />
+      </div>
+      <div class="card">
+        <h2>学习笔记 / 粘贴推送内容</h2>
+        <p class="note">每日7:30豆包推送的后续内容，可复制到此处保存。笔记仅存储在本设备浏览器中。</p>
+        <label class="field">
+          <span>补充内容</span>
+          <textarea id="dailyNote" placeholder="可粘贴D2及以后的知识卡片、题目或个人总结……"></textarea>
+        </label>
       </div>
       <div class="card">
         <h2>推送与提醒</h2>
@@ -467,7 +467,12 @@
     var wrap = $('quizWrap');
     wrap.innerHTML = day1.questions.map(function (q, qi) {
       var saved = state.answers[q.id];
-      var chosen = selected[q.id] || (saved ? saved.chosen : (Array.isArray(q.answer) ? [] : null));
+      var hasDraft = Object.prototype.hasOwnProperty.call(selected, q.id)
+        && selected[q.id] !== undefined
+        && selected[q.id] !== null;
+      var chosen = hasDraft
+        ? selected[q.id]
+        : (saved ? saved.chosen : (Array.isArray(q.answer) ? [] : null));
       var submitted = !!saved;
       var options = q.options.map(function (op, oi) {
         var cls = 'option';

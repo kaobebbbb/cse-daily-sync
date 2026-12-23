@@ -1,9 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "D1-错题显示修复",
-  "publishedAt": "2026-12-23T12:27:13+08:00",
-  "indexHtmlUrl": "packages/v2.html",
-  "sha256": "61329c5d40aa7615262fa8d27f8fafaadcb423b67073062edd5256e40a86220a",
+  "versionCode": 3,
+  "versionName": "D1-今日页精简与选项修复",
+  "publishedAt": "2026-12-23T14:32:53+08:00",
+  "indexHtmlUrl": "packages/v3.html",
+  "sha256": "31c95fc16cfc5c2adbbb103227d112fa735f0242eed406141e0dbbe7f7cb6c89",
   "minAppVersionCode": 2,
-  "notes": "修复错题本显示考点HTML标签；增加历史错题文本清洗、导入归一化和内联图标。内容包改为按版本不可变路径发布。"
+  "notes": "今日页仅保留知识卡片和每日一练；考点分级、时间安排迁移至计划页，笔记迁移至我的；修复单选题A选项选中态不显示。"
 }
