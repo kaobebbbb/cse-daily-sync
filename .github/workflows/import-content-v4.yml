@@ -1,0 +1,48 @@
+name: import-content-v4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v4
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/xcZjbdT6HD"
+          EXPECTED_SHA: "15a7b862bc62d27adda88dfcfcc72162db27ab99d3fd4d1f62910edd16eb383d"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v4.html
+          jq -n \
+            --arg versionName "D2-主要负责人职责加量版" \
+            --arg publishedAt "2026-12-23T14:44:54+08:00" \
+            --arg sha "$EXPECTED_SHA" \
+            --arg notes "D2加量版：9张分级卡片、20道单选多选题，覆盖主要负责人、其他负责人、安全管理机构和人员职责对比。" \
+            '{versionCode:4,versionName:$versionName,publishedAt:$publishedAt,indexHtmlUrl:"packages/v4.html",sha256:$sha,minAppVersionCode:2,notes:$notes}' \
+            > sync-feed/manifest.json
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v4.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v4 D2 standard package'
+            git push
+          fi
