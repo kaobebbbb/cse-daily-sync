@@ -1,0 +1,48 @@
+name: import-content-v6
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v6.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v6
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/o44F5iWsxq"
+          EXPECTED_SHA: "672601d69c92621d72f8aba0dbd40e663cabf5f34739ee9bc7ad61c8827e77aa"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v6.html
+          jq -n \
+            --arg versionName "计划页精简版" \
+            --arg publishedAt "2026-12-23T15:07:11+08:00" \
+            --arg sha "$EXPECTED_SHA" \
+            --arg notes "移除计划页独立的考点分级说明和学习时间分配模块；考点等级与考频标签仍保留在每日卡片和题目中。" \
+            '{versionCode:6,versionName:$versionName,publishedAt:$publishedAt,indexHtmlUrl:"packages/v6.html",sha256:$sha,minAppVersionCode:2,notes:$notes}' \
+            > sync-feed/manifest.json
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v6.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v6 simplified plan page'
+            git push
+          fi
