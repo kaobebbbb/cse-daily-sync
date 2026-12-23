@@ -1,0 +1,43 @@
+name: publish-versioned-packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sync-feed/manifest.json'
+      - 'sync-feed/index.html'
+      - '.github/workflows/publish-versioned-packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build immutable version packages
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          cp sync-feed/index.html sync-feed/packages/v2.html
+          git show cd613a81ba47b9d596e7d32e9e0dbfd4492289fe:sync-feed/index.html > sync-feed/packages/v1.html
+          sha256sum sync-feed/packages/v1.html sync-feed/packages/v2.html
+
+      - name: Commit packages
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/packages
+          if git diff --staged --quiet; then
+            echo 'No package changes'
+          else
+            git commit -m 'chore: publish immutable content packages'
+            git push
+          fi
