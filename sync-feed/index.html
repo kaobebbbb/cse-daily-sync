@@ -135,7 +135,7 @@
     <div class="hero-row">
       <div>
         <h1 id="heroTitle">注安每日学习</h1>
-        <p id="heroDate">2026年12月23日 · D1 · 法律法规</p>
+        <p id="heroDate">2026年12月24日 · D2 · 法律法规</p>
       </div>
       <div class="date-pill" id="heroPill">冲刺四科</div>
     </div>
@@ -154,9 +154,9 @@
         <div class="meta-line">
           <span class="tag" id="daySubject">法律法规</span>
           <span class="tag green" id="dayStatus">今日可学</span>
-          <span class="tag gray">建议60—90分钟</span>
+          <span class="tag gray">建议75—90分钟</span>
         </div>
-        <h2 id="dayTitle">D1｜安全生产工作方针与“三管三必须”</h2>
+        <h2 id="dayTitle">D2｜主要负责人安全生产职责</h2>
         <div id="cardContent"></div>
       </div>
 
@@ -337,30 +337,121 @@
     { day: 14, title: '第二周混合测试与错题复盘', subject: '周测' }
   ];
 
-  var day1 = {
+  var learningDay = {
+    no: 2,
+    dateLabel: '2026年12月24日',
+    recall: '不看资料，复述主要负责人七项法定职责，并区分主要负责人、其他负责人、安全生产管理机构和安全管理人员的职责。',
     card: [
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>安全生产工作方针：</strong>安全第一、预防为主、综合治理，从源头上防范化解重大安全风险。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>首要理念：</strong>以人为本，坚持人民至上、生命至上，把保护人民生命安全摆在首位。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>“三管三必须”：</strong>管行业必须管安全、管业务必须管安全、管生产经营必须管安全。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>工作机制：</strong>生产经营单位负责、职工参与、政府监管、行业自律和社会监督。' },
-      { type: 'warn', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">高频易错</span></div><strong>易错提示：</strong>“管生产经营必须管安全”不能简写为“管生产必须管安全”；工作机制五个主体中，多选题易遗漏“行业自律”。' },
-      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">今日必背</span></div>方针12字、“三管三必须”三个分句、工作机制五个主体。' }
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">高频</span></div><strong>第一责任人：</strong>生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责；其他负责人对职责范围内的安全生产工作负责。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">案例高频</span></div><strong>主要负责人七项职责：</strong>建立健全并落实全员安全生产责任制，加强安全生产标准化建设；组织制定并实施安全生产规章制度和操作规程；组织制定并实施安全生产教育和培训计划；保证安全生产投入有效实施；组织建立并落实双重预防工作机制，督促检查安全生产工作并及时消除事故隐患；组织制定并实施应急救援预案；及时、如实报告生产安全事故。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>职责表述规律：</strong>主要负责人通常对应“建立健全落实、组织制定实施、保证投入、及时如实报告”等单位层面的最终责任；安全生产管理机构和管理人员更多对应“组织或参与、检查排查、制止纠正、督促落实、记录和评估”。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">常考</span></div><strong>其他负责人：</strong>分管生产、设备、技术、经营等工作的负责人，在各自职责范围内承担相应安全生产责任，不能以“安全工作由主要负责人或安全部门负责”为由免除其分管业务范围内的安全管理责任。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-a">A理解记忆</span><span class="lv freq">高频</span></div><strong>安全管理机构和人员职责：</strong>组织或者参与拟订规章制度、操作规程和应急救援预案；组织或者参与教育培训并如实记录；组织开展危险源辨识评估并督促落实重大危险源管理措施；组织或者参与应急演练；检查安全状况、排查隐患并提出改进建议；制止和纠正违章指挥、强令冒险作业、违反操作规程的行为；督促落实安全生产整改措施。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-b">B理解辨识</span><span class="lv freq">高频易错</span></div><strong>易混点一：</strong>应急救援预案由主要负责人“组织制定并实施”；安全管理机构和人员是“组织或者参与”预案拟订、应急演练，不能把具体执行层职责替代主要负责人的法定组织实施责任。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-b">B理解辨识</span><span class="lv freq">高频易错</span></div><strong>易混点二：</strong>保证安全生产投入有效实施、及时如实报告事故，属于主要负责人职责；安全管理人员可提出投入建议、协助事故处置，但不是法定的“保证投入”和“及时如实报告”责任主体。' },
+      { type: 'warn', html: '<div class="badge-line"><span class="lv lv-s">S必背</span><span class="lv freq">案例高频</span></div><strong>案例答题模板：</strong>先定位人员身份，再判断其是否履行法定职责。主要负责人缺失通常从责任制、制度规程、培训、投入、双重预防、隐患消除、应急预案、事故报告七个方面作答；安全管理人员缺失通常从检查、隐患排查、制止违章、教育培训记录、应急演练和整改督促等方面作答。' },
+      { type: 'point', html: '<div class="badge-line"><span class="lv lv-s">今日必背</span></div>主要负责人七项职责；安全管理机构和人员七项职责；“第一责任人”和“其他负责人职责范围内负责”两项定位。' }
     ],
     questions: [
       {
-        id: 'D1Q1', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>我国安全生产工作的方针是（　）。',
-        options: ['安全第一、预防为主、综合治理', '安全第一、防治结合、综合治理', '以人为本、预防为主、群防群治', '人民至上、生命至上、源头治理'],
-        answer: 0, explain: '安全生产工作方针是“安全第一、预防为主、综合治理”。'
+        id: 'D2Q1', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>依据《安全生产法》，生产经营单位的主要负责人是本单位安全生产（　）。',
+        options: ['直接责任人', '第一责任人', '次要责任人', '监督责任人'],
+        answer: 1, explain: '主要负责人是本单位安全生产第一责任人，对本单位安全生产工作全面负责。'
       },
       {
-        id: 'D1Q2', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列不属于“三管三必须”要求的是（　）。',
-        options: ['管行业必须管安全', '管业务必须管安全', '管生产经营必须管安全', '管教育培训必须管安全'],
-        answer: 3, explain: '“三管三必须”不包括“管教育培训必须管安全”。'
+        id: 'D2Q2', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列属于生产经营单位主要负责人法定职责的是（　）。',
+        options: ['制止操作人员违反操作规程的行为', '组织开展危险源辨识和评估', '保证本单位安全生产投入的有效实施', '记录从业人员安全生产教育和培训情况'],
+        answer: 2, explain: '保证安全生产投入有效实施属于主要负责人职责；其余选项更接近安全生产管理机构或管理人员职责。'
       },
       {
-        id: 'D1Q3', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>安全生产工作机制包括（　）。',
-        options: ['生产经营单位负责', '职工参与', '政府监管', '行业自律', '社会监督'],
-        answer: [0,1,2,3,4], explain: '安全生产工作机制为生产经营单位负责、职工参与、政府监管、行业自律和社会监督。'
+        id: 'D2Q3', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>主要负责人组织建立并落实的双重预防工作机制，是指（　）。',
+        options: ['风险分级管控和隐患排查治理', '政府监管和企业自律', '日常检查和事故调查', '安全教育和应急演练'],
+        answer: 0, explain: '双重预防机制由安全风险分级管控和隐患排查治理构成。'
+      },
+      {
+        id: 'D2Q4', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>下列不属于主要负责人安全生产职责的是（　）。',
+        options: ['组织制定并实施安全生产规章制度', '组织制定并实施安全生产教育和培训计划', '制止和纠正违章指挥、强令冒险作业行为', '及时、如实报告生产安全事故'],
+        answer: 2, explain: '制止和纠正违章指挥、强令冒险作业、违反操作规程的行为，属于安全生产管理人员职责。'
+      },
+      {
+        id: 'D2Q5', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>关于生产经营单位其他负责人的安全生产责任，下列说法正确的是（　）。',
+        options: ['安全责任全部由主要负责人承担', '其他负责人只对生产产量负责', '其他负责人对职责范围内的安全生产工作负责', '分管业务负责人无需承担安全管理责任'],
+        answer: 2, explain: '其他负责人对职责范围内的安全生产工作负责，落实“管业务必须管安全”。'
+      },
+      {
+        id: 'D2Q6', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>安全生产管理机构以及安全生产管理人员可以组织或者参与拟订的文件不包括（　）。',
+        options: ['安全生产规章制度', '操作规程', '生产安全事故应急救援预案', '企业年度经营业绩考核指标'],
+        answer: 3, explain: '安全管理机构和人员组织或参与拟订安全制度、操作规程和应急救援预案；经营业绩考核指标不属于其法定安全文件拟订事项。'
+      },
+      {
+        id: 'D2Q7', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>安全管理人员在检查中发现从业人员违反操作规程时，依法应当（　）。',
+        options: ['立即予以制止和纠正', '等待班组长处理', '直接解除劳动合同', '在事故发生后再处理'],
+        answer: 0, explain: '安全生产管理人员有权并应当制止和纠正违章指挥、强令冒险作业、违反操作规程的行为。'
+      },
+      {
+        id: 'D2Q8', type: '单选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>生产经营单位发生生产安全事故后，主要负责人应当（　）。',
+        options: ['先组织恢复生产，再视情况报告', '及时、如实报告', '由现场人员决定是否报告', '仅向股东报告'],
+        answer: 1, explain: '主要负责人负有及时、如实报告生产安全事故的法定职责，不得隐瞒不报、谎报或者迟报。'
+      },
+      {
+        id: 'D2Q9', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>下列职责中，属于安全生产管理人员而非主要负责人的是（　）。',
+        options: ['保证安全生产投入有效实施', '组织开展危险源辨识和评估', '组织制定并实施应急救援预案', '建立健全全员安全生产责任制'],
+        answer: 1, explain: '组织开展危险源辨识和评估属于安全管理机构或人员职责；其余为主要负责人职责。'
+      },
+      {
+        id: 'D2Q10', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>主要负责人组织制定并实施的培训文件是（　）。',
+        options: ['安全生产教育和培训计划', '员工招聘计划', '设备检修排班表', '产品销售方案'],
+        answer: 0, explain: '主要负责人应组织制定并实施本单位安全生产教育和培训计划。'
+      },
+      {
+        id: 'D2Q11', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">高频易错</span><br>关于应急救援预案职责，下列表述正确的是（　）。',
+        options: ['由安全管理人员个人制定并由其承担全部实施责任', '主要负责人组织制定并实施，安全管理机构和人员组织或参与拟订、演练', '应急预案不需要演练', '应急预案仅在事故发生后制定'],
+        answer: 1, explain: '主要负责人负责组织制定并实施应急救援预案；安全管理机构和人员组织或参与预案拟订及应急演练。'
+      },
+      {
+        id: 'D2Q12', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>安全生产管理人员对检查中发现的事故隐患，依法应当（　）。',
+        options: ['提出改进安全生产管理的建议并督促落实整改措施', '直接替代主要负责人保证安全投入', '对隐患整改结果不承担任何督促职责', '只记录但不得提出建议'],
+        answer: 0, explain: '安全管理人员应排查隐患、提出改进建议，并督促落实安全生产整改措施。'
+      },
+      {
+        id: 'D2Q13', type: '单选', title: '<span class="lv lv-c">C了解</span> <span class="lv freq">偶考</span><br>全员安全生产责任制的考核标准和责任范围，应当明确到（　）。',
+        options: ['仅主要负责人', '仅安全管理部门', '各岗位责任人员', '仅一线操作人员'],
+        answer: 2, explain: '全员安全生产责任制应明确各岗位的责任人员、责任范围和考核标准等内容。'
+      },
+      {
+        id: 'D2Q14', type: '单选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">案例高频</span><br>某企业分管生产的副总经理以“安全由安全总监负责”为由，长期不组织排查分管生产线隐患。该说法（　）。',
+        options: ['正确，分管负责人不承担安全责任', '正确，安全责任仅由安全部门承担', '错误，其他负责人在职责范围内承担相应安全生产责任', '错误，但仅在发生事故后才承担责任'],
+        answer: 2, explain: '其他负责人对职责范围内的安全生产工作负责，分管生产业务的负责人不能以安全部门职责替代自身责任。'
+      },
+      {
+        id: 'D2Q15', type: '单选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">常考</span><br>安全生产管理人员应当如实记录的事项是（　）。',
+        options: ['安全生产教育和培训情况', '员工家庭住址', '企业商业谈判内容', '产品销售利润'],
+        answer: 0, explain: '安全管理机构或人员组织或参与教育培训，并应如实记录安全生产教育和培训情况。'
+      },
+      {
+        id: 'D2Q16', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">高频</span><br>下列属于主要负责人法定职责的有（　）。',
+        options: ['建立健全并落实全员安全生产责任制', '加强安全生产标准化建设', '保证安全生产投入有效实施', '及时、如实报告生产安全事故', '制止从业人员违章操作'],
+        answer: [0,1,2,3], explain: '前四项属于主要负责人职责；制止违章操作属于安全管理人员职责。'
+      },
+      {
+        id: 'D2Q17', type: '多选', title: '<span class="lv lv-a">A理解记忆</span> <span class="lv freq">高频</span><br>安全生产管理机构以及安全生产管理人员的职责包括（　）。',
+        options: ['组织或者参与拟订应急救援预案', '组织或者参与应急救援演练', '制止和纠正违章指挥、强令冒险作业行为', '督促落实安全生产整改措施', '及时、如实报告生产安全事故'],
+        answer: [0,1,2,3], explain: '前四项属于安全管理机构和人员职责；及时如实报告事故是主要负责人职责。'
+      },
+      {
+        id: 'D2Q18', type: '多选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">常考</span><br>主要负责人组织建立并落实双重预防工作机制时，相关工作包括（　）。',
+        options: ['安全风险分级管控', '隐患排查治理', '督促、检查本单位安全生产工作', '及时消除生产安全事故隐患', '替代班组完成日常设备点检'],
+        answer: [0,1,2,3], explain: '双重预防机制包括风险分级管控和隐患排查治理，并要求主要负责人督促检查、及时消除隐患；不意味着替代班组日常点检。'
+      },
+      {
+        id: 'D2Q19', type: '多选', title: '<span class="lv lv-s">S必背</span> <span class="lv freq">案例高频</span><br>事故发生后，主要负责人不得有的行为包括（　）。',
+        options: ['隐瞒不报', '谎报或者迟报', '故意破坏事故现场', '毁灭有关证据', '及时、如实向有关部门报告'],
+        answer: [0,1,2,3], explain: '主要负责人应及时如实报告；不得隐瞒不报、谎报、迟报，不得故意破坏现场、毁灭证据。'
+      },
+      {
+        id: 'D2Q20', type: '多选', title: '<span class="lv lv-b">B理解辨识</span> <span class="lv freq">案例高频</span><br>某制造企业安全管理部门开展的下列工作中，属于其法定职责的有（　）。',
+        options: ['检查车间安全生产状况', '排查事故隐患并提出改进建议', '督促落实隐患整改措施', '组织或者参与应急救援演练', '保证年度安全生产费用足额提取和有效使用'],
+        answer: [0,1,2,3], explain: '检查、排查、建议、督促整改和参与演练均属于安全管理职责；保证安全投入有效实施是主要负责人职责。'
       }
     ]
   };
@@ -428,11 +519,9 @@
   function dateKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 
   function renderHero() {
-    var now = new Date();
-    var diff = Math.max(0, dayDiff(now, START_DATE) + 1);
-    var dayNo = diff <= 14 ? diff : 14;
+    var dayNo = learningDay.no;
     var item = curriculum[dayNo - 1];
-    $('heroDate').textContent = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 · D' + dayNo + ' · ' + item.subject;
+    $('heroDate').textContent = learningDay.dateLabel + ' · D' + dayNo + ' · ' + item.subject;
     $('heroTitle').textContent = '注安每日学习';
     $('daySubject').textContent = item.subject;
     $('dayTitle').textContent = 'D' + item.day + '｜' + item.title;
@@ -448,9 +537,9 @@
   }
 
   function renderCard() {
-    $('cardContent').innerHTML = day1.card.map(function (b) {
+    $('cardContent').innerHTML = learningDay.card.map(function (b) {
       return '<div class="point ' + (b.type === 'warn' ? 'warn' : '') + '">' + b.html + '</div>';
-    }).join('') + '<h3>今日回忆</h3><div class="point">不看资料，复述方针、“三管三必须”和五方工作机制。</div>';
+    }).join('') + '<h3>今日回忆</h3><div class="point">' + learningDay.recall + '</div>';
   }
 
   function isAnswerCorrect(q, chosen) {
@@ -465,7 +554,7 @@
 
   function renderQuiz() {
     var wrap = $('quizWrap');
-    wrap.innerHTML = day1.questions.map(function (q, qi) {
+    wrap.innerHTML = learningDay.questions.map(function (q, qi) {
       var saved = state.answers[q.id];
       var hasDraft = Object.prototype.hasOwnProperty.call(selected, q.id)
         && selected[q.id] !== undefined
@@ -499,7 +588,7 @@
       el.addEventListener('click', function () {
         var qid = el.dataset.q;
         var qi = Number(el.dataset.i);
-        var q = day1.questions.find(function(x){ return x.id === qid; });
+        var q = learningDay.questions.find(function(x){ return x.id === qid; });
         if (state.answers[qid]) return;
         if (Array.isArray(q.answer)) {
           if (!Array.isArray(selected[qid])) selected[qid] = [];
@@ -515,7 +604,7 @@
     wrap.querySelectorAll('.submit-q').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var qid = btn.dataset.q;
-        var q = day1.questions.find(function(x){ return x.id === qid; });
+        var q = learningDay.questions.find(function(x){ return x.id === qid; });
         var chosen = selected[qid];
         if (chosen === undefined || chosen === null || (Array.isArray(chosen) && chosen.length === 0)) {
           toast('请先选择答案'); return;
@@ -550,11 +639,13 @@
   }
 
   function renderPlan() {
+    var todayCheckin = state.checkins[todayKey()];
     $('planList').innerHTML = curriculum.map(function (item) {
-      var done = state.checkins[todayKey()] && item.day === 1;
-      var cls = item.day === 1 ? 'current' : '';
+      var done = todayCheckin && todayCheckin.day === item.day;
+      var cls = item.day === learningDay.no ? 'current' : '';
       if (done) cls += ' done';
-      var status = item.available ? '<span class="tag green">已内置</span>' : '<span class="tag gray">按计划更新</span>';
+      var available = item.available || item.day <= learningDay.no;
+      var status = available ? '<span class="tag green">已内置</span>' : '<span class="tag gray">按计划更新</span>';
       return '<div class="plan-item ' + cls + '">' +
         '<div class="day-no">D' + item.day + '</div>' +
         '<div class="plan-main"><b>' + item.title + '</b><small>' + item.subject + '</small><div style="margin-top:6px">' + status + '</div></div>' +
@@ -620,15 +711,15 @@
     t.addEventListener('click', function () { switchView(t.dataset.view); });
   });
   $('resetQuiz').addEventListener('click', function () {
-    delete state.answers.D1Q1; delete state.answers.D1Q2; delete state.answers.D1Q3;
-    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D1答题');
+    learningDay.questions.forEach(function (q) { delete state.answers[q.id]; });
+    selected = {}; saveState(); renderQuiz(); renderHero(); toast('已重置D' + learningDay.no + '答题');
   });
   $('finishDay').addEventListener('click', function () {
-    state.checkins[todayKey()] = { day: 1, time: new Date().toISOString() };
-    saveState(); renderHero(); renderPlan(); toast('D1学习记录已保存');
+    state.checkins[todayKey()] = { day: learningDay.no, time: new Date().toISOString() };
+    saveState(); renderHero(); renderPlan(); toast('D' + learningDay.no + '学习记录已保存');
   });
   $('dailyNote').addEventListener('input', function () {
-    state.notes['D1'] = $('dailyNote').value; saveState();
+    state.notes['D' + learningDay.no] = $('dailyNote').value; saveState();
   });
   $('addManualWrong').addEventListener('click', function () {
     var q = $('manualQ').value.trim(), a = $('manualA').value.trim(), type = $('manualType').value;
