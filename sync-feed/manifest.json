@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "v7-四科随机模考",
-  "publishedAt": "2026-12-23T07:34:22+00:00",
-  "indexHtmlUrl": "packages/v7.html",
-  "sha256": "72f4282373e17274fff47e56bc231abf6d4f8108c530cd0744e60b169f132e97",
+  "versionCode": 8,
+  "versionName": "v8-题库扩充第一批",
+  "publishedAt": "2026-12-23T07:40:14+00:00",
+  "indexHtmlUrl": "packages/v8.html",
+  "sha256": "99c519d023cce9f24fa44fa5da08a1dd4f35f596e02affc5b77e71b0faa9e394",
   "minAppVersionCode": 2,
-  "notes": "新增建筑施工安全方向、四科题库分类、随机智能组卷、计时判分、多选部分分和错题联动；历年真题需通过授权题库文件导入后标注。"
+  "notes": "新增48道原创仿真客观题，四科题库合计125题；补充法规、管理、技术基础和建筑施工高频考点。"
 }
