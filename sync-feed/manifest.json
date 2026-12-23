@@ -1,0 +1,9 @@
+{
+  "versionCode": 1,
+  "versionName": "D1-分级版",
+  "publishedAt": "2026-12-23T12:08:00+08:00",
+  "indexHtmlUrl": "https://aka.doubaocdn.com/s/LRRT34SWNW",
+  "sha256": "69d357572a13ea757d05ab0a76938d45bb7c2baf624f317034b46fc9f43b7fa1",
+  "minAppVersionCode": 2,
+  "notes": "D1考点分级、错题本和同步框架；首版通过已验证的内容分发地址下发。"
+}
