@@ -1,0 +1,49 @@
+name: import-content-v8
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-content-v8.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download, verify and publish v8
+        env:
+          CONTENT_URL: "https://aka.doubaocdn.com/s/XPkNeISLUU"
+          EXPECTED_SHA: "99c519d023cce9f24fa44fa5da08a1dd4f35f596e02affc5b77e71b0faa9e394"
+        run: |
+          set -euo pipefail
+          mkdir -p sync-feed/packages
+          curl -L --fail --silent --show-error "$CONTENT_URL" -o sync-feed/index.html
+          ACTUAL_SHA=$(sha256sum sync-feed/index.html | awk '{print $1}')
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp sync-feed/index.html sync-feed/packages/v8.html
+          PUBLISHED_AT=$(date -Iseconds)
+          jq -n \
+            --arg versionName "v8-题库扩充第一批" \
+            --arg publishedAt "$PUBLISHED_AT" \
+            --arg sha "$EXPECTED_SHA" \
+            --arg notes "新增48道原创仿真客观题，四科题库合计125题；补充法规、管理、技术基础和建筑施工高频考点。" \
+            '{versionCode:8,versionName:$versionName,publishedAt:$publishedAt,indexHtmlUrl:"packages/v8.html",sha256:$sha,minAppVersionCode:2,notes:$notes}' \
+            > sync-feed/manifest.json
+          cp sync-feed/manifest.json sync-feed/current.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sync-feed/index.html sync-feed/packages/v8.html sync-feed/manifest.json sync-feed/current.json
+          if git diff --staged --quiet; then
+            echo 'No content changes'
+          else
+            git commit -m 'release: content v8 expanded question bank'
+            git push
+          fi
